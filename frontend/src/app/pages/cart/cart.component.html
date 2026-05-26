@@ -1,0 +1,101 @@
+<div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-16 animate-fade-in">
+  <!-- Header -->
+  <div class="text-center mb-14">
+    <span class="label-editorial text-accent-500 mb-3 block">Tu Selección</span>
+    <h1 class="font-serif text-3xl sm:text-headline font-light text-ink-900">Tu Carrito</h1>
+    <div class="divider-accent mt-4"></div>
+  </div>
+
+  <!-- Empty Cart -->
+  <div *ngIf="cartService.cartItems().length === 0" class="flex flex-col items-center justify-center py-24 text-center">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-14 h-14 text-surface-700 mb-6">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+    </svg>
+    <h3 class="font-serif text-xl text-ink-900 mb-2">Tu bolsa está vacía</h3>
+    <p class="text-sm text-ink-400 font-light max-w-xs mb-8">Explora nuestra colección y encuentra prendas que reflejen tu estilo.</p>
+    <a routerLink="/" class="btn-accent">Explorar Colección</a>
+  </div>
+
+  <!-- Cart with Items -->
+  <div *ngIf="cartService.cartItems().length > 0" class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
+
+    <!-- Items List -->
+    <div class="lg:col-span-2 space-y-0">
+      <div class="flex justify-between items-center pb-5 border-b border-surface-500/50 mb-0">
+        <span class="text-xs text-ink-400 font-light tracking-wide uppercase">{{ cartService.totalItems() }} prendas</span>
+        <button (click)="clearCart()" class="text-[10px] uppercase font-medium tracking-editorial text-ink-400 hover:text-accent-500 transition-colors focus:outline-none">
+          Vaciar Todo
+        </button>
+      </div>
+
+      <div *ngFor="let item of cartService.cartItems()"
+           class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-500/30 py-6 gap-4">
+        <!-- Product Info -->
+        <div class="flex items-center space-x-5">
+          <img [src]="item.product.imageUrl || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100'"
+               [alt]="item.product.name"
+               class="h-24 w-20 object-cover bg-surface-300 rounded-sm" />
+          <div class="min-w-0">
+            <h3 class="font-serif text-base font-medium text-ink-900 truncate">
+              <a [routerLink]="['/product', item.product.id]" class="hover:text-accent-600 transition-colors">{{ item.product.name }}</a>
+            </h3>
+            <p class="text-[10px] text-ink-400 tracking-wide uppercase mt-1 font-light capitalize">
+              {{ item.product.style }} &bull; {{ item.product.category.name }}
+            </p>
+            <span class="text-sm font-semibold text-ink-900 mt-2 block">$ {{ item.product.price | number:'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <!-- Qty & Actions -->
+        <div class="flex items-center justify-between sm:justify-end sm:space-x-8">
+          <div class="flex items-center border border-surface-600 rounded-editorial overflow-hidden h-9">
+            <button (click)="updateQty(item, -1)" class="px-3 text-xs font-light text-ink-600 hover:bg-surface-300 transition-colors focus:outline-none">−</button>
+            <span class="px-3 text-xs font-semibold text-ink-900">{{ item.quantity }}</span>
+            <button (click)="updateQty(item, 1)" class="px-3 text-xs font-light text-ink-600 hover:bg-surface-300 transition-colors focus:outline-none">+</button>
+          </div>
+
+          <span class="text-sm font-semibold text-ink-900 w-24 text-right">$ {{ (item.product.price * item.quantity) | number:'1.2-2' }}</span>
+
+          <button (click)="removeItem(item.product.id)"
+                  class="flex items-center justify-center h-8 w-8 rounded-full hover:bg-accent-50 transition-colors focus:outline-none"
+                  title="Eliminar">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-ink-400 hover:text-accent-600 transition-colors">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="bg-white rounded-editorial p-8 border border-surface-500/50 shadow-card sticky top-24 space-y-6">
+      <h3 class="font-serif text-base font-medium text-ink-900 border-b border-surface-500/50 pb-4">
+        Resumen del Pedido
+      </h3>
+
+      <div class="space-y-3 text-sm">
+        <div class="flex justify-between text-ink-500 font-light">
+          <span>Subtotal</span>
+          <span class="font-semibold text-ink-900">$ {{ cartService.totalPrice() | number:'1.2-2' }}</span>
+        </div>
+        <div class="flex justify-between text-ink-500 font-light">
+          <span>Envío</span>
+          <span class="font-medium text-emerald-600 uppercase text-xs">Gratis</span>
+        </div>
+        <div class="divider my-4"></div>
+        <div class="flex justify-between text-base font-semibold text-ink-900">
+          <span>Total</span>
+          <span>$ {{ cartService.totalPrice() | number:'1.2-2' }}</span>
+        </div>
+      </div>
+
+      <a routerLink="/checkout" class="btn-accent block text-center w-full !py-3.5">
+        Proceder al Pago
+      </a>
+
+      <a routerLink="/" class="btn-ghost block text-center w-full border border-surface-600 !py-3">
+        Seguir Comprando
+      </a>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,102 @@
+<nav class="sticky top-0 z-50 w-full transition-all duration-500"
+     [ngClass]="isScrolled()
+       ? 'bg-white/90 backdrop-blur-xl shadow-soft border-b border-surface-500/30'
+       : 'bg-transparent'">
+  <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+    <div class="flex h-[72px] items-center justify-between">
+
+      <!-- Logo -->
+      <a routerLink="/" class="font-serif text-2xl tracking-[0.08em] text-ink-900 hover:opacity-70 transition-opacity duration-300">
+        TEXTIL<span class="font-light text-accent-500">BACK</span>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <div class="hidden md:flex items-center space-x-10">
+        <a routerLink="/" class="nav-link">Colección</a>
+        <a routerLink="/wishlist" class="nav-link">Favoritos</a>
+        <a routerLink="/order-history" class="nav-link">Pedidos</a>
+        <a *ngIf="authService.isAdmin()" routerLink="/admin" class="nav-link font-semibold">Admin</a>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center space-x-5">
+
+        <!-- Wishlist Icon -->
+        <a routerLink="/wishlist" class="relative group hidden sm:flex items-center justify-center" aria-label="Wishlist">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+               class="w-[22px] h-[22px] text-ink-700 group-hover:text-accent-500 transition-colors duration-300">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+          </svg>
+          <span *ngIf="wishlistService.wishlistSignal().length > 0"
+                class="absolute -top-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-accent-500 text-[9px] font-bold text-white">
+            {{ wishlistService.wishlistSignal().length }}
+          </span>
+        </a>
+
+        <!-- Cart Icon -->
+        <a routerLink="/cart" class="relative group flex items-center justify-center" aria-label="Shopping Cart">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+               class="w-[22px] h-[22px] text-ink-700 group-hover:text-accent-500 transition-colors duration-300">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+          </svg>
+          <span *ngIf="cartService.totalItems() > 0"
+                class="absolute -top-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-accent-500 text-[9px] font-bold text-white">
+            {{ cartService.totalItems() }}
+          </span>
+        </a>
+
+        <!-- Divider -->
+        <div class="hidden sm:block w-[1px] h-5 bg-surface-600/40"></div>
+
+        <!-- Auth Section -->
+        <div class="hidden sm:flex items-center">
+          <ng-container *ngIf="authService.isAuthenticated(); else guestView">
+            <span class="hidden lg:inline text-xs text-ink-400 font-light mr-3">
+              Hola, <strong class="font-medium text-ink-800">{{ authService.currentUser()?.name }}</strong>
+            </span>
+            <button (click)="logout()" class="text-xs font-medium tracking-editorial uppercase text-ink-600 hover:text-accent-500 transition-colors">
+              Salir
+            </button>
+          </ng-container>
+          <ng-template #guestView>
+            <a routerLink="/login"
+               class="text-xs font-semibold tracking-editorial uppercase text-ink-800 hover:text-accent-500 transition-colors">
+              Ingresar
+            </a>
+          </ng-template>
+        </div>
+
+        <!-- Mobile Hamburger -->
+        <button (click)="toggleMenu()" class="md:hidden flex flex-col space-y-1.5 p-1 focus:outline-none" aria-label="Menu">
+          <span class="block w-5 h-[1.5px] bg-ink-800 transition-all duration-300"
+                [ngClass]="isMenuOpen() ? 'rotate-45 translate-y-[4.5px]' : ''"></span>
+          <span class="block w-5 h-[1.5px] bg-ink-800 transition-all duration-300"
+                [ngClass]="isMenuOpen() ? 'opacity-0' : ''"></span>
+          <span class="block w-5 h-[1.5px] bg-ink-800 transition-all duration-300"
+                [ngClass]="isMenuOpen() ? '-rotate-45 -translate-y-[4.5px]' : ''"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Drawer -->
+  <div *ngIf="isMenuOpen()"
+       class="md:hidden border-t border-surface-400/30 bg-white/95 backdrop-blur-xl animate-fade-in">
+    <div class="px-6 py-6 space-y-4">
+      <a routerLink="/" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Colección</a>
+      <a routerLink="/wishlist" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Favoritos</a>
+      <a routerLink="/order-history" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Pedidos</a>
+      <a *ngIf="authService.isAdmin()" routerLink="/admin" (click)="closeMenu()" class="block text-sm font-semibold tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Admin</a>
+      <div class="divider my-4"></div>
+      <ng-container *ngIf="authService.isAuthenticated(); else guestMobile">
+        <span class="block text-xs text-ink-400 font-light mb-2">
+          Hola, <strong class="font-medium text-ink-800">{{ authService.currentUser()?.name }}</strong>
+        </span>
+        <button (click)="logout(); closeMenu()" class="text-sm font-medium tracking-editorial uppercase text-ink-600 hover:text-accent-500 transition-colors">Cerrar Sesión</button>
+      </ng-container>
+      <ng-template #guestMobile>
+        <a routerLink="/login" (click)="closeMenu()" class="btn-accent inline-block text-center w-full py-3">Ingresar</a>
+      </ng-template>
+    </div>
+  </div>
+</nav>

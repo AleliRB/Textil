@@ -1,0 +1,208 @@
+<div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-16 animate-fade-in">
+  <!-- Header -->
+  <div class="text-center mb-14">
+    <span class="label-editorial text-accent-500 mb-3 block">Historial</span>
+    <h1 class="font-serif text-3xl sm:text-headline font-light text-ink-900">Mis Pedidos</h1>
+    <div class="divider-accent mt-4"></div>
+    <p class="text-xs text-ink-400 font-light mt-4">Consulta tu historial de compras y rastreo de envíos</p>
+  </div>
+
+  <!-- 1. AUTHENTICATED VIEW -->
+  <ng-container *ngIf="authService.isAuthenticated(); else guestView">
+    <!-- Loading -->
+    <div *ngIf="isLoading()" class="flex h-64 items-center justify-center">
+      <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+    </div>
+
+    <!-- Empty -->
+    <div *ngIf="!isLoading() && orders().length === 0" class="flex flex-col items-center justify-center py-24 text-center">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor" class="w-14 h-14 text-surface-700 mb-6">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+      </svg>
+      <h3 class="font-serif text-xl text-ink-900 mb-2">Aún no has realizado compras</h3>
+      <p class="text-sm text-ink-400 font-light max-w-xs mb-8">Tus facturas aparecerán aquí una vez que completes tu primer pedido.</p>
+      <a routerLink="/" class="btn-accent">Explorar Tienda</a>
+    </div>
+
+    <!-- Orders List -->
+    <div *ngIf="!isLoading() && orders().length > 0" class="space-y-6 max-w-4xl mx-auto">
+      <div *ngFor="let order of orders()"
+           class="bg-white rounded-editorial border border-surface-500/50 shadow-card overflow-hidden">
+
+        <!-- Order Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between bg-surface-200/50 p-6 border-b border-surface-500/30 gap-4">
+          <div class="grid grid-cols-2 sm:flex sm:space-x-8 text-xs">
+            <div>
+              <span class="label-editorial !mb-1 block">Código de Pedido</span>
+              <strong class="text-ink-900 font-semibold">{{ order.orderNumber }}</strong>
+            </div>
+            <div>
+              <span class="label-editorial !mb-1 block">Fecha</span>
+              <span class="text-ink-600 font-light">{{ order.createdAt | date:'mediumDate' }}</span>
+            </div>
+            <div>
+              <span class="label-editorial !mb-1 block">Monto Total</span>
+              <strong class="text-ink-900 font-semibold">$ {{ order.totalAmount | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center space-x-4 justify-between sm:justify-end">
+            <span class="px-3 py-1.5 rounded-full text-[9px] font-semibold tracking-wide uppercase"
+                  [ngClass]="{
+                    'bg-amber-50 text-amber-700 border border-amber-200': order.status === 'PENDING',
+                    'bg-emerald-50 text-emerald-700 border border-emerald-200': order.status === 'PAID',
+                    'bg-blue-50 text-blue-700 border border-blue-200': order.status === 'SHIPPED',
+                    'bg-surface-300 text-ink-600 border border-surface-500': order.status === 'DELIVERED',
+                    'bg-red-50 text-red-700 border border-red-200': order.status === 'CANCELLED'
+                  }">
+              {{ order.status }}
+            </span>
+
+            <button (click)="toggleOrder(order.id)"
+                    class="text-xs font-medium tracking-editorial uppercase text-ink-600 hover:text-accent-500 transition-colors focus:outline-none">
+              {{ isExpanded(order.id) ? 'Cerrar' : 'Ver Detalles' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Order Details -->
+        <div *ngIf="isExpanded(order.id)" class="p-6 space-y-6 animate-fadeIn">
+          <div class="space-y-4">
+            <h4 class="label-editorial">Prendas en el pedido:</h4>
+            <div *ngFor="let item of order.orderItems"
+                 class="flex items-center justify-between text-xs py-2 border-b border-surface-400/30">
+              <div class="flex items-center space-x-3 min-w-0 flex-1">
+                <img [src]="item.product.imageUrl || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100'"
+                     alt="Prenda"
+                     class="h-10 w-10 rounded-sm object-cover bg-surface-300" />
+                <div class="truncate">
+                  <h5 class="font-semibold text-ink-900 truncate">
+                    <a [routerLink]="['/product', item.product.id]" class="hover:text-accent-600 transition-colors">{{ item.product.name }}</a>
+                  </h5>
+                  <span class="text-[10px] text-ink-400 uppercase tracking-wide capitalize font-light">{{ item.product.style }}</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-8 text-right pl-4">
+                <span class="text-ink-400 font-light">Cant: {{ item.quantity }}</span>
+                <span class="text-ink-900 font-semibold">$ {{ item.price | number:'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shipping & Tracking -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-surface-400/30 text-xs">
+            <div>
+              <span class="label-editorial !mb-1.5 block">Dirección de Envío</span>
+              <p class="text-ink-600 font-light leading-relaxed">{{ order.shippingAddress }}</p>
+            </div>
+            <div>
+              <span class="label-editorial !mb-1.5 block">Seguimiento</span>
+              <p *ngIf="order.trackingNumber" class="text-ink-600">
+                Rastreo: <strong class="font-semibold text-ink-900 tracking-wider">{{ order.trackingNumber }}</strong>
+              </p>
+              <p *ngIf="!order.trackingNumber" class="text-ink-400 font-light italic">
+                El código de rastreo se asignará cuando el pedido sea despachado.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+
+  <!-- 2. GUEST TRACKING VIEW -->
+  <ng-template #guestView>
+    <div class="max-w-xl mx-auto space-y-8">
+      <!-- Search Form -->
+      <div class="bg-white rounded-editorial p-8 border border-surface-500/50 shadow-card space-y-6">
+        <div class="text-center">
+          <h3 class="font-serif text-lg font-medium text-ink-900">Rastrear mi Pedido</h3>
+          <p class="text-[11px] text-ink-400 mt-1 font-light">Ingresa tu código de pedido (Ej: TX-2026MMDD-XXXX)</p>
+        </div>
+
+        <form (submit)="trackOrder()" class="space-y-4">
+          <div class="flex space-x-2">
+            <input [(ngModel)]="trackCode" name="trackCode" type="text" placeholder="Código de Pedido (TX-...)" required
+                   class="input-editorial flex-1 uppercase tracking-wider !text-xs" />
+            <button type="submit" [disabled]="isSearching()"
+                    class="btn-accent !px-6 flex items-center space-x-1.5 disabled:opacity-50">
+              <span>{{ isSearching() ? 'Buscando...' : 'Consultar' }}</span>
+            </button>
+          </div>
+
+          <div *ngIf="searchError()" class="text-[10px] font-medium text-red-600 bg-red-50 p-3 rounded-editorial flex items-center space-x-1.5 border border-red-100">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-3.5 h-3.5 text-red-500">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+            </svg>
+            <span>{{ searchError() }}</span>
+          </div>
+        </form>
+
+        <div class="text-center pt-4 border-t border-surface-500/30 text-xs">
+          <span class="text-ink-400 font-light">¿Quieres ver tu historial completo? </span>
+          <a routerLink="/login" class="font-semibold text-accent-500 hover:text-accent-700 uppercase tracking-wide">Iniciar Sesión</a>
+        </div>
+      </div>
+
+      <!-- Tracked Order Result -->
+      <div *ngIf="trackedOrder()"
+           class="bg-white rounded-editorial border border-surface-500/50 shadow-elevated overflow-hidden animate-fadeIn">
+
+        <div class="bg-ink-900 p-6 text-white flex items-center justify-between">
+          <div>
+            <span class="label-editorial !text-ink-300 !mb-1 block">Estado del Pedido</span>
+            <strong class="text-sm tracking-wider">{{ trackedOrder()?.orderNumber }}</strong>
+          </div>
+          <span class="px-3.5 py-1.5 rounded-full text-[9px] font-semibold tracking-wide uppercase bg-emerald-500 text-white">
+            {{ trackedOrder()?.status }}
+          </span>
+        </div>
+
+        <div class="p-6 space-y-6">
+          <div class="space-y-4">
+            <h4 class="label-editorial">Prendas:</h4>
+            <div *ngFor="let item of trackedOrder()?.orderItems"
+                 class="flex items-center justify-between text-xs py-2 border-b border-surface-400/30">
+              <div class="flex items-center space-x-3 min-w-0 flex-1">
+                <img [src]="item.product.imageUrl || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100'"
+                     alt="Prenda"
+                     class="h-10 w-10 rounded-sm object-cover bg-surface-300" />
+                <div class="truncate">
+                  <h5 class="font-semibold text-ink-900 truncate">
+                    <a [routerLink]="['/product', item.product.id]" class="hover:text-accent-600 transition-colors">{{ item.product.name }}</a>
+                  </h5>
+                  <span class="text-[10px] text-ink-400 uppercase tracking-wide capitalize font-light">{{ item.product.style }}</span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-8 text-right pl-4">
+                <span class="text-ink-400 font-light">Cant: {{ item.quantity }}</span>
+                <span class="text-ink-900 font-semibold">$ {{ item.price | number:'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-between items-center text-xs pt-2">
+            <span class="label-editorial !mb-0">Total</span>
+            <strong class="text-sm font-semibold text-ink-900">$ {{ trackedOrder()?.totalAmount | number:'1.2-2' }}</strong>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4 border-t border-surface-400/30 text-xs">
+            <div>
+              <span class="label-editorial !mb-1.5 block">Dirección</span>
+              <p class="text-ink-600 font-light">{{ trackedOrder()?.shippingAddress }}</p>
+            </div>
+            <div>
+              <span class="label-editorial !mb-1.5 block">Seguimiento</span>
+              <p *ngIf="trackedOrder()?.trackingNumber" class="text-ink-600">
+                Rastreo: <strong class="font-semibold text-ink-900 tracking-wider">{{ trackedOrder()?.trackingNumber }}</strong>
+              </p>
+              <p *ngIf="!trackedOrder()?.trackingNumber" class="text-ink-400 font-light italic">
+                Código de rastreo pendiente de asignación.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</div>
