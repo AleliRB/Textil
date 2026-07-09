@@ -89,10 +89,10 @@ public class DatabaseSeeder implements CommandLineRunner {
         // 3. Seed Categories
         if (categoryRepository.count() == 0) {
             logger.info("Sembrando categorías...");
-            categoryRepository.save(Category.builder().name("Camisetas y Camisas").description("Prendas superiores ligeras y versátiles").slug("camisetas-y-camisas").build());
-            categoryRepository.save(Category.builder().name("Pantalones y Jeans").description("Prendas inferiores modernas de corte premium").slug("pantalones-y-jeans").build());
-            categoryRepository.save(Category.builder().name("Abrigos y Sacos").description("Prendas de abrigo elegantes y protectoras").slug("abrigos-y-sacos").build());
-            categoryRepository.save(Category.builder().name("Calzado y Accesorios").description("Complementos perfectos para elevar tu outfit").slug("calzado-y-accesorios").build());
+            categoryRepository.save(Category.builder().name("Camisetas y Camisas").description("Prendas superiores ligeras y versátiles").slug("camisetas-y-camisas").imageUrl("https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=800").active(true).build());
+            categoryRepository.save(Category.builder().name("Pantalones y Jeans").description("Prendas inferiores modernas de corte premium").slug("pantalones-y-jeans").imageUrl("https://images.unsplash.com/photo-1541099649105-f69ad21f3246?w=800").active(true).build());
+            categoryRepository.save(Category.builder().name("Abrigos y Sacos").description("Prendas de abrigo elegantes y protectoras").slug("abrigos-y-sacos").imageUrl("https://images.unsplash.com/photo-1591047139829-d91aecb6caea?w=800").active(true).build());
+            categoryRepository.save(Category.builder().name("Calzado y Accesorios").description("Complementos perfectos para elevar tu outfit").slug("calzado-y-accesorios").imageUrl("https://images.unsplash.com/photo-1549298916-b41d501d3772?w=800").active(true).build());
         }
 
         // 4. Seed 15 Premium Products

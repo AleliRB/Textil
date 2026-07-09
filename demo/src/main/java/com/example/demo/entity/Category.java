@@ -25,4 +25,10 @@ public class Category {
 
     @Column(nullable = false, unique = true)
     private String slug;
+
+    private String imageUrl;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean active = true;
 }

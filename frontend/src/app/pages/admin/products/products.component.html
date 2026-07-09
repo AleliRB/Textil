@@ -1,0 +1,223 @@
+<div class="space-y-8 animate-fade-in">
+  
+  <!-- Header Section -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-500 pb-5 gap-4">
+    <div>
+      <span class="label-editorial text-accent-500 mb-1 block">Catálogo y Stock</span>
+      <h1 class="font-serif text-2xl font-normal text-ink-900">Gestión de Prendas</h1>
+      <p class="text-xs text-ink-400 font-light mt-1">Alta, baja, edición y control de inventario físico</p>
+    </div>
+    <button (click)="openAddDrawer()" 
+            class="btn-accent self-start sm:self-auto flex items-center space-x-1.5 shadow-card hover:bg-accent-600 transition-colors focus:outline-none">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      <span>Añadir Prenda</span>
+    </button>
+  </div>
+
+  <!-- Search & Filter Bar (Shopify style) -->
+  <div class="bg-white border border-surface-500/50 rounded-editorial p-4 shadow-card flex flex-col md:flex-row items-center gap-4 text-xs">
+    
+    <!-- Search Query -->
+    <div class="w-full md:flex-1 relative">
+      <input [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" 
+             type="text" 
+             placeholder="Buscar prenda por nombre o descripción..."
+             class="input-editorial !py-2.5 !pl-10 !text-xs" />
+      <span class="absolute left-3 top-3.5 text-ink-400">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </span>
+    </div>
+
+    <!-- Filter by Category -->
+    <div class="w-full md:w-48">
+      <select [ngModel]="selectedCategory()" (ngModelChange)="selectedCategory.set($event ? +$event : null)" 
+              class="input-editorial !py-2.5 !text-xs">
+        <option [value]="null">Todas las Categorías</option>
+        <option *ngFor="let cat of categories()" [value]="cat.id">{{ cat.name }}</option>
+      </select>
+    </div>
+
+    <!-- Filter by Style -->
+    <div class="w-full md:w-44">
+      <select [ngModel]="selectedStyle()" (ngModelChange)="selectedStyle.set($event)" 
+              class="input-editorial !py-2.5 !text-xs">
+        <option value="">Todos los Estilos</option>
+        <option value="minimalista">Minimalista</option>
+        <option value="casual">Casual</option>
+        <option value="elegante">Elegante</option>
+        <option value="urbano">Urbano</option>
+        <option value="deportivo">Deportivo</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex h-64 items-center justify-center">
+    <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+  </div>
+
+  <!-- Products List Table -->
+  <div *ngIf="!isLoading()" class="rounded-editorial border border-surface-500/50 bg-white shadow-card overflow-hidden">
+    <div class="overflow-x-auto text-xs">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-surface-500 bg-surface-100 text-ink-400 uppercase text-[9px] font-semibold tracking-wider">
+            <th class="py-3 px-6">Prenda</th>
+            <th class="py-3 px-6 text-center">Stock</th>
+            <th class="py-3 px-6 text-center">Estilo</th>
+            <th class="py-3 px-6 text-right">Precio</th>
+            <th class="py-3 px-6 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-400/20">
+          <tr *ngIf="getFilteredProducts().length === 0">
+            <td colspan="5" class="py-12 text-center text-ink-400 font-light italic">
+              No se encontraron prendas que coincidan con la búsqueda.
+            </td>
+          </tr>
+          <tr *ngFor="let prod of getFilteredProducts()" class="text-ink-600 hover:bg-surface-100/50 transition-colors duration-150">
+            <!-- Product Identity -->
+            <td class="py-4 px-6 flex items-center space-x-3">
+              <img [src]="prod.imageUrl || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100'" 
+                   alt="Prenda" 
+                   class="h-10 w-10 rounded-sm object-cover bg-surface-300 shadow-soft" />
+              <div class="min-w-0">
+                <span class="block font-semibold text-ink-900 truncate max-w-[200px]">{{ prod.name }}</span>
+                <span class="block text-[9px] text-ink-400 uppercase tracking-wide">{{ prod.category.name }}</span>
+              </div>
+            </td>
+            
+            <!-- Stock Count with Alert states -->
+            <td class="py-4 px-6 text-center font-semibold font-mono">
+              <span [class]="prod.stock <= 5 ? 'text-rose-500 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-full text-[10px]' : 'text-ink-900'">
+                {{ prod.stock }} uds
+              </span>
+            </td>
+            
+            <!-- Style -->
+            <td class="py-4 px-6 text-center capitalize font-light">{{ prod.style }}</td>
+            
+            <!-- Price -->
+            <td class="py-4 px-6 text-right font-semibold text-ink-900 font-mono">$ {{ prod.price | number:'1.2-2' }}</td>
+            
+            <!-- Actions -->
+            <td class="py-4 px-6 text-right space-x-4">
+              <button (click)="openEditDrawer(prod)" 
+                      class="text-accent-500 hover:text-accent-700 uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                Editar
+              </button>
+              <button (click)="deleteProduct(prod.id)" 
+                      class="text-rose-500 hover:text-rose-700 uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                Borrar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDING DRAWER FORM OVERLAY (Stripe Style) -->
+  <div *ngIf="isDrawerOpen()" class="fixed inset-0 z-50 flex justify-end animate-fade-in">
+    <!-- Backdrop -->
+    <div (click)="closeDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-xs"></div>
+
+    <!-- Drawer Content Panel -->
+    <aside class="relative w-full max-w-md bg-white h-full shadow-elevated border-l border-surface-500/50 z-50 flex flex-col justify-between animate-scale-in">
+      
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-surface-500 flex items-center justify-between">
+        <div>
+          <span class="label-editorial text-accent-500 mb-0.5 block">Formulario</span>
+          <h3 class="font-serif text-lg font-normal text-ink-900">
+            {{ editMode() ? 'Editar Prenda' : 'Añadir Prenda' }}
+          </h3>
+        </div>
+        <button (click)="closeDrawer()" class="text-ink-400 hover:text-ink-900 p-1.5 focus:outline-none">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Scrollable Form -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <form id="productForm" (submit)="onSaveProduct()" class="space-y-4 text-xs">
+          
+          <!-- Name -->
+          <div>
+            <label class="label-editorial">Nombre de la Prenda</label>
+            <input [(ngModel)]="formName" name="name" type="text" required
+                   class="input-editorial" />
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="label-editorial">Descripción Editorial</label>
+            <textarea [(ngModel)]="formDescription" name="description" rows="3" required
+                      class="input-editorial !py-2.5"></textarea>
+          </div>
+
+          <!-- Price & Stock Grid -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="label-editorial">Precio ($)</label>
+              <input [(ngModel)]="formPrice" name="price" type="number" step="0.01" required
+                     class="input-editorial" />
+            </div>
+            <div>
+              <label class="label-editorial">Stock Disponible</label>
+              <input [(ngModel)]="formStock" name="stock" type="number" required
+                     class="input-editorial" />
+            </div>
+          </div>
+
+          <!-- Category Select -->
+          <div>
+            <label class="label-editorial">Categoría</label>
+            <select [(ngModel)]="formCategoryId" name="categoryId" required
+                    class="input-editorial">
+              <option *ngFor="let cat of categories()" [value]="cat.id">{{ cat.name }}</option>
+            </select>
+          </div>
+
+          <!-- Style Selector -->
+          <div>
+            <label class="label-editorial">Estilo de Moda</label>
+            <select [(ngModel)]="formStyle" name="style" required
+                    class="input-editorial">
+              <option value="minimalista">Minimalista</option>
+              <option value="casual">Casual</option>
+              <option value="elegante">Elegante</option>
+              <option value="urbano">Urbano</option>
+              <option value="deportivo">Deportivo</option>
+            </select>
+          </div>
+
+          <!-- Image URL -->
+          <div>
+            <label class="label-editorial">URL de la Fotografía</label>
+            <input [(ngModel)]="formImageUrl" name="imageUrl" type="text" placeholder="https://images.unsplash.com/..."
+                   class="input-editorial" />
+          </div>
+        </form>
+      </div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="p-6 border-t border-surface-500 bg-surface-100 flex items-center space-x-3">
+        <button type="submit" form="productForm" 
+                class="flex-1 btn-accent shadow-card">
+          {{ editMode() ? 'Actualizar Prenda' : 'Guardar Prenda' }}
+        </button>
+        <button (click)="closeDrawer()" type="button" 
+                class="flex-1 btn-outline bg-white shadow-card">
+          Cancelar
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>

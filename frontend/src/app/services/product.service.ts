@@ -55,6 +55,18 @@ export class ProductService {
     });
   }
 
+  updateCategory(id: number, category: Partial<Category>): Observable<Category> {
+    return this.http.put<Category>(`${this.apiUrl}/categories/${id}`, category, {
+      headers: this.authService.getAuthHeaders()
+    });
+  }
+
+  deleteCategory(id: number): Observable<any> {
+    return this.http.delete(`${this.apiUrl}/categories/${id}`, {
+      headers: this.authService.getAuthHeaders()
+    });
+  }
+
   // Product reviews
   getReviews(productId: number): Observable<Review[]> {
     return this.http.get<Review[]>(`${this.apiUrl}/${productId}/reviews`);

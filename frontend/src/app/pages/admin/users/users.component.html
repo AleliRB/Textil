@@ -1,0 +1,239 @@
+<div class="space-y-8 animate-fade-in">
+  
+  <!-- Header Section -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-500 pb-5 gap-4">
+    <div>
+      <span class="label-editorial text-accent-500 mb-1 block">Control de Acceso</span>
+      <h1 class="font-serif text-2xl font-normal text-ink-900">Gestión de Clientes</h1>
+      <p class="text-xs text-ink-400 font-light mt-1">Monitoreo de cuentas, estados de crédito, bloqueo y registros de auditoría</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar (Shopify style) -->
+  <div class="bg-white border border-surface-500/50 rounded-editorial p-4 shadow-card flex flex-col md:flex-row items-center gap-4 text-xs">
+    
+    <!-- Search Query -->
+    <div class="w-full md:flex-1 relative">
+      <input [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" 
+             type="text" 
+             placeholder="Buscar cliente por nombre o correo electrónico..."
+             class="input-editorial !py-2.5 !pl-10 !text-xs" />
+      <span class="absolute left-3 top-3.5 text-ink-400">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </span>
+    </div>
+
+    <!-- Filter by Role -->
+    <div class="w-full md:w-48">
+      <select [ngModel]="selectedRole()" (ngModelChange)="selectedRole.set($event)" 
+              class="input-editorial !py-2.5 !text-xs">
+        <option value="">Todos los Roles</option>
+        <option value="ROLE_CUSTOMER">ROLE_CUSTOMER (Cliente)</option>
+        <option value="ROLE_ADMIN">ROLE_ADMIN (Administrador)</option>
+      </select>
+    </div>
+
+    <!-- Filter by Status -->
+    <div class="w-full md:w-44">
+      <select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event)" 
+              class="input-editorial !py-2.5 !text-xs">
+        <option value="">Todos los Estados</option>
+        <option value="active">Activos</option>
+        <option value="blocked">Bloqueados</option>
+        <option value="deleted">Eliminados</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex h-64 items-center justify-center">
+    <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+  </div>
+
+  <!-- Users List Table -->
+  <div *ngIf="!isLoading()" class="rounded-editorial border border-surface-500/50 bg-white shadow-card overflow-hidden">
+    <div class="overflow-x-auto text-xs">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-surface-500 bg-surface-100 text-ink-400 uppercase text-[9px] font-semibold tracking-wider">
+            <th class="py-3 px-6">Usuario / Correo</th>
+            <th class="py-3 px-6">Rol</th>
+            <th class="py-3 px-6 text-center">Registro</th>
+            <th class="py-3 px-6 text-center">Estado</th>
+            <th class="py-3 px-6 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-400/20">
+          <tr *ngIf="getFilteredUsers().length === 0">
+            <td colspan="5" class="py-12 text-center text-ink-400 font-light italic">
+              No se encontraron cuentas de usuarios.
+            </td>
+          </tr>
+          <tr *ngFor="let user of getFilteredUsers()" class="text-ink-600 hover:bg-surface-100/50 transition-colors duration-150">
+            <!-- User Identity -->
+            <td class="py-4 px-6 flex items-center space-x-3">
+              <div class="h-9 w-9 rounded-full bg-surface-400 font-serif flex items-center justify-center text-ink-700 font-bold text-sm shadow-soft">
+                {{ user.name?.substring(0, 1) || 'U' }}
+              </div>
+              <div class="min-w-0">
+                <span class="block font-semibold text-ink-900 truncate max-w-[180px]">{{ user.name }}</span>
+                <span class="block text-[10px] text-ink-400 truncate max-w-[180px]">{{ user.email }}</span>
+              </div>
+            </td>
+            
+            <!-- Role -->
+            <td class="py-4 px-6 font-mono text-[10px] text-ink-600">
+              <span class="bg-surface-300 border border-surface-500/50 px-2 py-0.5 rounded-sm uppercase tracking-wide">
+                {{ user.role?.name || 'N/A' }}
+              </span>
+            </td>
+            
+            <!-- Date Registered -->
+            <td class="py-4 px-6 text-center font-light text-ink-500">{{ user.createdAt | date:'mediumDate' }}</td>
+            
+            <!-- State Account status -->
+            <td class="py-4 px-6 text-center">
+              <span *ngIf="user.deletedAt" class="bg-red-50 text-red-700 border border-red-200 px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                ELIMINADO
+              </span>
+              <span *ngIf="!user.deletedAt && user.blocked" class="bg-amber-50 text-amber-700 border border-amber-200 px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                BLOQUEADO
+              </span>
+              <span *ngIf="!user.deletedAt && !user.blocked" class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider">
+                ACTIVO
+              </span>
+            </td>
+            
+            <!-- Actions -->
+            <td class="py-4 px-6 text-right space-x-4">
+              <button (click)="openDetailsDrawer(user)" 
+                      class="text-accent-500 hover:text-accent-700 uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                Ver Detalles
+              </button>
+              <button (click)="toggleBlockUser(user)" 
+                      [class]="user.blocked ? 'text-emerald-600 hover:text-emerald-800' : 'text-amber-600 hover:text-amber-800'"
+                      class="uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                {{ user.blocked ? 'Desbloquear' : 'Bloquear' }}
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDING DRAWER FORM OVERLAY (User Details & Orders History) -->
+  <div *ngIf="isDrawerOpen()" class="fixed inset-0 z-50 flex justify-end animate-fade-in">
+    <!-- Backdrop -->
+    <div (click)="closeDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-xs"></div>
+
+    <!-- Drawer Content Panel -->
+    <aside class="relative w-full max-w-lg bg-white h-full shadow-elevated border-l border-surface-500/50 z-50 flex flex-col justify-between animate-scale-in">
+      
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-surface-500 flex items-center justify-between">
+        <div>
+          <span class="label-editorial text-accent-500 mb-0.5 block">Expediente del Cliente</span>
+          <h3 class="font-serif text-lg font-normal text-ink-900">
+            Ficha de Usuario
+          </h3>
+        </div>
+        <button (click)="closeDrawer()" class="text-ink-400 hover:text-ink-900 p-1.5 focus:outline-none">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Scrollable Profile Details & Purchase History -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-ink-600">
+        
+        <!-- Profile header Card -->
+        <div class="flex items-center space-x-4 bg-surface-100 p-5 rounded-editorial border border-surface-500/40">
+          <div class="h-12 w-12 rounded-full bg-accent-500 text-white font-serif flex items-center justify-center font-bold text-lg shadow-soft">
+            {{ selectedUser()?.name?.substring(0, 1) || 'U' }}
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-sm font-semibold text-ink-900 leading-tight">{{ selectedUser()?.name }}</h4>
+            <span class="block text-[10px] text-ink-400 truncate mt-0.5">{{ selectedUser()?.email }}</span>
+            <span class="inline-block bg-surface-300 border border-surface-500/50 text-[9px] font-mono font-medium px-2 py-0.5 rounded-sm uppercase tracking-wide mt-2">
+              {{ selectedUser()?.role?.name }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Detailed contact metrics -->
+        <div class="grid grid-cols-2 gap-4 text-xs">
+          <div>
+            <span class="label-editorial !mb-0.5">Teléfono</span>
+            <span class="block text-ink-900 font-medium">{{ selectedUser()?.phone || 'Sin número' }}</span>
+          </div>
+          <div>
+            <span class="label-editorial !mb-0.5">Fecha Registro</span>
+            <span class="block text-ink-900 font-medium">{{ selectedUser()?.createdAt | date:'medium' }}</span>
+          </div>
+          <div class="col-span-2">
+            <span class="label-editorial !mb-0.5">Dirección Registrada</span>
+            <span class="block text-ink-900 font-light leading-relaxed">{{ selectedUser()?.address || 'Sin dirección registrada' }}</span>
+          </div>
+        </div>
+
+        <div class="border-t border-surface-500/40"></div>
+
+        <!-- Purchase History list of orders -->
+        <div class="space-y-4">
+          <span class="label-editorial !mb-1 text-ink-900 block">Historial de Pedidos</span>
+          
+          <div *ngIf="isHistoryLoading()" class="flex py-6 justify-center">
+            <div class="h-6 w-6 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+          </div>
+
+          <ng-container *ngIf="!isHistoryLoading()">
+            <div *ngIf="customerOrders().length === 0" class="py-6 text-center text-ink-400 font-light italic">
+              Este cliente aún no ha registrado transacciones de compras.
+            </div>
+
+            <div *ngIf="customerOrders().length > 0" class="space-y-3">
+              <div *ngFor="let order of customerOrders()" 
+                   class="p-4 border border-surface-500/30 bg-white rounded-editorial flex items-center justify-between shadow-soft">
+                <div>
+                  <span class="font-semibold text-ink-900 font-mono text-[11px] block">{{ order.orderNumber }}</span>
+                  <span class="text-[9px] text-ink-400 font-mono block mt-0.5">{{ order.createdAt | date:'mediumDate' }}</span>
+                </div>
+                <div class="text-right flex flex-col items-end gap-1.5">
+                  <span class="font-bold text-ink-900 font-mono">$ {{ order.totalAmount | number:'1.2-2' }}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[8px] font-bold uppercase tracking-wider"
+                        [ngClass]="{
+                          'bg-amber-50 text-amber-700 border border-amber-200': order.status === 'PENDING',
+                          'bg-emerald-50 text-emerald-700 border border-emerald-200': order.status === 'PAID',
+                          'bg-blue-50 text-blue-700 border border-blue-200': order.status === 'SHIPPED',
+                          'bg-surface-300 text-ink-600 border border-surface-500': order.status === 'DELIVERED',
+                          'bg-red-50 text-red-700 border border-red-200': order.status === 'CANCELLED'
+                        }">
+                    {{ order.status }}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+
+      </div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="p-6 border-t border-surface-500 bg-surface-100 flex items-center space-x-3">
+        <button (click)="toggleBlockUser(selectedUser())" type="button" 
+                [class]="selectedUser()?.blocked ? 'btn-accent !bg-emerald-600 hover:!bg-emerald-700' : 'btn-accent'"
+                class="flex-1 shadow-card">
+          {{ selectedUser()?.blocked ? 'Desbloquear Cuenta' : 'Bloquear Cuenta' }}
+        </button>
+        <button (click)="deleteUserAccount(selectedUser()?.id)" type="button" 
+                class="flex-1 btn-outline bg-white hover:!bg-rose-50 hover:!text-rose-600 hover:!border-rose-600 shadow-card">
+          Eliminar Cuenta
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>

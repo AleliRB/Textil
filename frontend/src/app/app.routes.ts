@@ -39,7 +39,15 @@ export const routes: Routes = [
   {
     path: 'admin',
     loadComponent: () => import('./pages/admin/admin.component').then(c => c.AdminComponent),
-    canActivate: [adminGuard]
+    canActivate: [adminGuard],
+    children: [
+      { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
+      { path: 'dashboard', loadComponent: () => import('./pages/admin/dashboard/dashboard.component').then(c => c.DashboardComponent) },
+      { path: 'products', loadComponent: () => import('./pages/admin/products/products.component').then(c => c.ProductsComponent) },
+      { path: 'categories', loadComponent: () => import('./pages/admin/categories/categories.component').then(c => c.CategoriesComponent) },
+      { path: 'orders', loadComponent: () => import('./pages/admin/orders/orders.component').then(c => c.OrdersComponent) },
+      { path: 'users', loadComponent: () => import('./pages/admin/users/users.component').then(c => c.UsersComponent) }
+    ]
   },
   {
     path: '**',

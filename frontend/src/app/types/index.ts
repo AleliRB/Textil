@@ -10,6 +10,8 @@ export interface User {
   role: string;
   phone?: string;
   address?: string;
+  blocked?: boolean;
+  createdAt?: string;
 }
 
 export interface Category {
@@ -17,6 +19,8 @@ export interface Category {
   name: string;
   description: string;
   slug: string;
+  imageUrl?: string;
+  active?: boolean;
 }
 
 export interface Product {

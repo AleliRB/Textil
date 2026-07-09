@@ -1,0 +1,182 @@
+<div class="space-y-8 animate-fade-in">
+  
+  <!-- Header Section -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-500 pb-5 gap-4">
+    <div>
+      <span class="label-editorial text-accent-500 mb-1 block">Clasificación y Estilo</span>
+      <h1 class="font-serif text-2xl font-normal text-ink-900">Gestión de Categorías</h1>
+      <p class="text-xs text-ink-400 font-light mt-1">Organización del catálogo en colecciones y líneas de moda</p>
+    </div>
+    <button (click)="openAddDrawer()" 
+            class="btn-accent self-start sm:self-auto flex items-center space-x-1.5 shadow-card hover:bg-accent-600 transition-colors focus:outline-none">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+      </svg>
+      <span>Crear Categoría</span>
+    </button>
+  </div>
+
+  <!-- Search Filter -->
+  <div class="bg-white border border-surface-500/50 rounded-editorial p-4 shadow-card text-xs">
+    <div class="relative w-full">
+      <input [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" 
+             type="text" 
+             placeholder="Buscar categoría por nombre o descripción..."
+             class="input-editorial !py-2.5 !pl-10 !text-xs" />
+      <span class="absolute left-3 top-3.5 text-ink-400">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </span>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex h-64 items-center justify-center">
+    <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+  </div>
+
+  <!-- Category List Table -->
+  <div *ngIf="!isLoading()" class="rounded-editorial border border-surface-500/50 bg-white shadow-card overflow-hidden">
+    <div class="overflow-x-auto text-xs">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-surface-500 bg-surface-100 text-ink-400 uppercase text-[9px] font-semibold tracking-wider">
+            <th class="py-3 px-6">Colección</th>
+            <th class="py-3 px-6">Descripción</th>
+            <th class="py-3 px-6 text-center">Productos</th>
+            <th class="py-3 px-6 text-center">Estado</th>
+            <th class="py-3 px-6 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-400/20">
+          <tr *ngIf="getFilteredCategories().length === 0">
+            <td colspan="5" class="py-12 text-center text-ink-400 font-light italic">
+              No se encontraron categorías.
+            </td>
+          </tr>
+          <tr *ngFor="let cat of getFilteredCategories()" class="text-ink-600 hover:bg-surface-100/50 transition-colors duration-150">
+            <!-- Cover & Identity -->
+            <td class="py-4 px-6 flex items-center space-x-3">
+              <img [src]="cat.imageUrl || 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=100'" 
+                   alt="Colección" 
+                   class="h-10 w-10 rounded-sm object-cover bg-surface-300 shadow-soft" />
+              <div class="min-w-0">
+                <span class="block font-semibold text-ink-900 truncate max-w-[160px]">{{ cat.name }}</span>
+                <span class="block text-[8px] text-ink-400 font-mono">slug: {{ cat.slug }}</span>
+              </div>
+            </td>
+            
+            <!-- Description -->
+            <td class="py-4 px-6 text-ink-500 font-light max-w-xs truncate">{{ cat.description || 'Sin descripción' }}</td>
+            
+            <!-- Count products -->
+            <td class="py-4 px-6 text-center font-semibold font-mono text-ink-900">
+              <span class="bg-surface-300 px-2.5 py-0.5 rounded-full text-[10px] text-ink-700">
+                {{ getProductCount(cat.id) }} prendas
+              </span>
+            </td>
+
+            <!-- Active / Inactive State -->
+            <td class="py-4 px-6 text-center">
+              <button (click)="toggleActive(cat)" 
+                      [class]="(cat.active !== false) ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-rose-50 text-rose-700 border-rose-200'"
+                      class="px-3 py-1 rounded-full text-[9px] font-semibold uppercase tracking-wider border transition-colors focus:outline-none">
+                {{ (cat.active !== false) ? 'Activo' : 'Inactivo' }}
+              </button>
+            </td>
+            
+            <!-- Actions -->
+            <td class="py-4 px-6 text-right space-x-4">
+              <button (click)="openEditDrawer(cat)" 
+                      class="text-accent-500 hover:text-accent-700 uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                Editar
+              </button>
+              <button (click)="deleteCategory(cat.id)" 
+                      class="text-rose-500 hover:text-rose-700 uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                Borrar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDING DRAWER FORM OVERLAY (Shopify Style) -->
+  <div *ngIf="isDrawerOpen()" class="fixed inset-0 z-50 flex justify-end animate-fade-in">
+    <!-- Backdrop -->
+    <div (click)="closeDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-xs"></div>
+
+    <!-- Drawer Content Panel -->
+    <aside class="relative w-full max-w-md bg-white h-full shadow-elevated border-l border-surface-500/50 z-50 flex flex-col justify-between animate-scale-in">
+      
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-surface-500 flex items-center justify-between">
+        <div>
+          <span class="label-editorial text-accent-500 mb-0.5 block">Colección</span>
+          <h3 class="font-serif text-lg font-normal text-ink-900">
+            {{ editMode() ? 'Editar Categoría' : 'Añadir Categoría' }}
+          </h3>
+        </div>
+        <button (click)="closeDrawer()" class="text-ink-400 hover:text-ink-900 p-1.5 focus:outline-none">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Scrollable Form -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-5">
+        <form id="categoryForm" (submit)="onSaveCategory()" class="space-y-4 text-xs">
+          
+          <!-- Name -->
+          <div>
+            <label class="label-editorial">Nombre de la Colección / Categoría</label>
+            <input [(ngModel)]="formName" name="name" type="text" required
+                   class="input-editorial" />
+          </div>
+
+          <!-- Description -->
+          <div>
+            <label class="label-editorial">Descripción Editorial</label>
+            <textarea [(ngModel)]="formDescription" name="description" rows="3" required
+                      class="input-editorial !py-2.5"></textarea>
+          </div>
+
+          <!-- Image URL -->
+          <div>
+            <label class="label-editorial">URL de Imagen de Portada</label>
+            <input [(ngModel)]="formImageUrl" name="imageUrl" type="text" placeholder="https://images.unsplash.com/..."
+                   class="input-editorial" />
+          </div>
+
+          <!-- Active Switch -->
+          <div class="flex items-center justify-between p-3 rounded-editorial bg-surface-100 border border-surface-500/40 mt-4">
+            <div>
+              <span class="block text-xs font-semibold text-ink-900">Estado de Exposición</span>
+              <span class="block text-[10px] text-ink-400 font-light mt-0.5">Determina si los clientes pueden ver esta colección en el catálogo.</span>
+            </div>
+            <button (click)="formActive = !formActive" type="button" 
+                    [class]="formActive ? 'bg-emerald-500 border-emerald-600 text-white' : 'bg-surface-400 border-surface-500 text-ink-600'"
+                    class="px-4 py-2 border rounded-editorial text-[10px] font-bold tracking-wide uppercase transition-colors focus:outline-none">
+              {{ formActive ? 'Activo' : 'Inactivo' }}
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="p-6 border-t border-surface-500 bg-surface-100 flex items-center space-x-3">
+        <button type="submit" form="categoryForm" 
+                class="flex-1 btn-accent shadow-card">
+          {{ editMode() ? 'Actualizar' : 'Crear Colección' }}
+        </button>
+        <button (click)="closeDrawer()" type="button" 
+                class="flex-1 btn-outline bg-white shadow-card">
+          Cancelar
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>

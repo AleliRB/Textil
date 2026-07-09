@@ -41,6 +41,10 @@ public class User {
     private String phone;
     private String address;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private boolean blocked = false;
+
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 

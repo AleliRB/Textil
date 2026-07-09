@@ -1,289 +1,164 @@
-<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 space-y-12 animate-fade-in">
-  <!-- Dashboard Title Header -->
-  <div class="text-center md:text-left flex flex-col md:flex-row md:items-center md:justify-between border-b border-surface-500 pb-6 gap-4">
-    <div>
-      <span class="label-editorial text-accent-500 mb-1 block">Panel de Control</span>
-      <h1 class="font-serif text-3xl font-normal text-ink-900 tracking-wide">Consola Administrativa</h1>
-      <p class="text-xs text-ink-400 font-light mt-2">Monitoreo de ingresos, despachos y control de inventario</p>
-    </div>
-    <div class="flex space-x-2 text-[10px] tracking-editorial font-semibold self-center md:self-auto">
-      <button (click)="currentTab.set('stats')" class="px-5 py-2.5 rounded-editorial border focus:outline-none uppercase transition-all duration-300"
-              [ngClass]="currentTab() === 'stats' ? 'bg-accent-500 border-accent-500 text-white shadow-sm' : 'border-surface-500 bg-white text-ink-600 hover:border-ink-900 hover:text-ink-900'">Stats</button>
-      <button (click)="currentTab.set('products')" class="px-5 py-2.5 rounded-editorial border focus:outline-none uppercase transition-all duration-300"
-              [ngClass]="currentTab() === 'products' ? 'bg-accent-500 border-accent-500 text-white shadow-sm' : 'border-surface-500 bg-white text-ink-600 hover:border-ink-900 hover:text-ink-900'">Inventario</button>
-      <button (click)="currentTab.set('orders')" class="px-5 py-2.5 rounded-editorial border focus:outline-none uppercase transition-all duration-300"
-              [ngClass]="currentTab() === 'orders' ? 'bg-accent-500 border-accent-500 text-white shadow-sm' : 'border-surface-500 bg-white text-ink-600 hover:border-ink-900 hover:text-ink-900'">Órdenes</button>
-    </div>
-  </div>
-
-  <!-- 1. STATS SECTION TAB -->
-  <div *ngIf="currentTab() === 'stats'" class="space-y-10">
-    <!-- Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-xs tracking-wider">
-      <!-- 2.1 Sales Card -->
-      <div class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card transition-all duration-300 hover:shadow-card-hover flex items-center justify-between">
-        <div>
-          <span class="label-editorial !mb-1 block">Ventas Totales</span>
-          <strong class="text-2xl font-semibold text-ink-900 font-mono">$ {{ getTotalSales() | number:'1.2-2' }}</strong>
-        </div>
-        <div class="p-3 bg-surface-300 rounded-editorial text-ink-600">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
+<div class="min-h-screen bg-surface-200 text-ink-900 flex font-sans antialiased">
+  
+  <!-- 1. DESKTOP SIDEBAR (Fixed left) -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-surface-500/60 sticky top-0 h-screen transition-all duration-300">
+    <!-- Brand / Logo Header -->
+    <div class="p-6 border-b border-surface-500/50 flex items-center justify-between">
+      <div>
+        <span class="label-editorial text-accent-500 !mb-0 text-[9px] tracking-wide-label">Control</span>
+        <h1 class="font-serif text-xl font-semibold tracking-wider text-ink-900">TEXTILBACK</h1>
       </div>
-      <!-- 2.2 Orders Card -->
-      <div class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card transition-all duration-300 hover:shadow-card-hover flex items-center justify-between">
-        <div>
-          <span class="label-editorial !mb-1 block">Pedidos Recibidos</span>
-          <strong class="text-2xl font-semibold text-ink-900 font-mono">{{ orders().length }}</strong>
-        </div>
-        <div class="p-3 bg-surface-300 rounded-editorial text-ink-600">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-          </svg>
-        </div>
-      </div>
-      <!-- 2.3 Products Stock Card -->
-      <div class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card transition-all duration-300 hover:shadow-card-hover flex items-center justify-between">
-        <div>
-          <span class="label-editorial !mb-1 block">Prendas en Stock</span>
-          <strong class="text-2xl font-semibold text-ink-900 font-mono">{{ products().length }}</strong>
-        </div>
-        <div class="p-3 bg-surface-300 rounded-editorial text-ink-600">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.125 1.125 0 001.592 0l7.382-7.382a1.125 1.125 0 000-1.591L12.633 3.659A2.25 2.25 0 0011.218 3H9.568zM6 7.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
-          </svg>
-        </div>
-      </div>
-      <!-- 2.4 Low Stock Card -->
-      <div class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card transition-all duration-300 hover:shadow-card-hover flex items-center justify-between">
-        <div>
-          <span class="label-editorial !mb-1 block text-rose-500">Alerta Stock Bajo</span>
-          <strong class="text-2xl font-semibold text-rose-500 font-mono">{{ getLowStockCount() }}</strong>
-        </div>
-        <div class="p-3 bg-rose-50 rounded-editorial text-rose-500">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.008v.008H12v-.008z" />
-          </svg>
-        </div>
-      </div>
+      <span class="bg-accent-50 text-accent-600 border border-accent-200 text-[8px] font-bold tracking-widest uppercase px-2 py-0.5 rounded-full">ADMIN</span>
     </div>
 
-    <!-- Sales detail table -->
-    <div class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card">
-      <h3 class="font-serif text-sm font-medium text-ink-900 uppercase tracking-widest border-b border-surface-500 pb-3 mb-6">
-        Últimos Movimientos de Caja
-      </h3>
-      <div class="overflow-x-auto text-xs">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-surface-500 text-ink-400 uppercase text-[9px] font-semibold tracking-wider">
-              <th class="pb-3">Pedido</th>
-              <th class="pb-3">Cliente</th>
-              <th class="pb-3 text-center">Fulfillment</th>
-              <th class="pb-3 text-right">Monto</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-surface-400/30">
-            <tr *ngFor="let order of orders() | slice:0:5" class="text-ink-600">
-              <td class="py-3.5 font-semibold text-ink-900 font-mono">{{ order.orderNumber }}</td>
-              <td class="py-3.5 font-light">{{ order.user?.name || 'Cliente Invitado' }}</td>
-              <td class="py-3.5 text-center">
-                <span class="px-2.5 py-1 rounded-full text-[9px] font-semibold tracking-wide uppercase"
-                      [ngClass]="{
-                        'bg-amber-50 text-amber-700 border border-amber-200': order.status === 'PENDING',
-                        'bg-emerald-50 text-emerald-700 border border-emerald-200': order.status === 'PAID',
-                        'bg-blue-50 text-blue-700 border border-blue-200': order.status === 'SHIPPED',
-                        'bg-surface-300 text-ink-600 border border-surface-500': order.status === 'DELIVERED',
-                        'bg-red-50 text-red-700 border border-red-200': order.status === 'CANCELLED'
-                      }">
-                  {{ order.status }}
-                </span>
-              </td>
-              <td class="py-3.5 text-right font-semibold text-ink-900 font-mono">$ {{ order.totalAmount | number:'1.2-2' }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
+    <!-- Navigation links -->
+    <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+      <a routerLink="dashboard" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold" 
+         class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-ink-400">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" />
+        </svg>
+        <span>Dashboard</span>
+      </a>
 
-  <!-- 2. INVENTORY CRUD SECTION TAB -->
-  <div *ngIf="currentTab() === 'products'" class="grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
-    <!-- Products Table -->
-    <div class="lg:col-span-2 rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card overflow-hidden">
-      <h3 class="font-serif text-sm font-medium text-ink-900 uppercase tracking-widest border-b border-surface-500 pb-3 mb-6">
-        Inventario Activo de Prendas
-      </h3>
-      <div class="overflow-x-auto text-xs">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="border-b border-surface-500 text-ink-400 uppercase text-[9px] font-semibold tracking-wider">
-              <th class="pb-3">Prenda</th>
-              <th class="pb-3 text-center">Stock</th>
-              <th class="pb-3 text-center">Estilo</th>
-              <th class="pb-3 text-right">Precio</th>
-              <th class="pb-3 text-right">Acciones</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-surface-400/30">
-            <tr *ngFor="let prod of products()" class="text-ink-600">
-              <td class="py-3.5 flex items-center space-x-3">
-                <img [src]="prod.imageUrl || 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?w=100'" 
-                     alt="Prenda" 
-                     class="h-10 w-10 rounded-sm object-cover bg-surface-300" />
-                <span class="font-semibold text-ink-900 truncate max-w-[150px]">{{ prod.name }}</span>
-              </td>
-              <td class="py-3.5 text-center font-semibold font-mono" [class.text-rose-500]="prod.stock <= 5">{{ prod.stock }}</td>
-              <td class="py-3.5 text-center capitalize font-light">{{ prod.style }}</td>
-              <td class="py-3.5 text-right font-semibold text-ink-900 font-mono">$ {{ prod.price | number:'1.2-2' }}</td>
-              <td class="py-3.5 text-right space-x-3">
-                <button (click)="loadProductToEdit(prod)" class="text-accent-500 hover:text-accent-700 uppercase font-semibold text-[10px] tracking-editorial transition-colors focus:outline-none">Editar</button>
-                <button (click)="deleteProduct(prod.id)" class="text-rose-500 hover:text-rose-700 uppercase font-semibold text-[10px] tracking-editorial transition-colors focus:outline-none">Borrar</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      <a routerLink="products" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+         class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-ink-400">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.125 1.125 0 001.592 0l7.382-7.382a1.125 1.125 0 000-1.591L12.633 3.659A2.25 2.25 0 0011.218 3H9.568zM6 7.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" />
+        </svg>
+        <span>Inventario</span>
+      </a>
 
-    <!-- Add/Edit form -->
-    <div class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card">
-      <h3 class="font-serif text-sm font-medium text-ink-900 uppercase tracking-widest border-b border-surface-500 pb-3 mb-6">
-        {{ editMode() ? 'Editar Prenda' : 'Añadir Prenda' }}
-      </h3>
+      <a routerLink="categories" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+         class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-ink-400">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 13.5h3.86a2.25 2.25 0 012.008 1.24l.885 1.77a2.25 2.25 0 002.007 1.24h1.98a2.25 2.25 0 002.007-1.24l.885-1.77a2.25 2.25 0 012.007-1.24h3.86m-18 0h18m-18 0v-4.5A2.25 2.25 0 014.5 6.75h15A2.25 2.25 0 0121.75 9v4.5m-18 0v6a2.25 2.25 0 002.25 2.25h15a2.25 2.25 0 002.25-2.25v-6M9 10.5h.008v.008H9V10.5zm3 0h.008v.008H12V10.5zm3 0h.008v.008H15V10.5z" />
+        </svg>
+        <span>Categorías</span>
+      </a>
+
+      <a routerLink="orders" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+         class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-ink-400">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+        </svg>
+        <span>Pedidos</span>
+      </a>
+
+      <a routerLink="users" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+         class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-ink-400">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.079-13.137a3 3 0 115.656 0M9 10.5a3 3 0 116 0m-3-7a3 3 0 120 6 3 3 0 020-6z" />
+        </svg>
+        <span>Clientes</span>
+      </a>
       
-      <form (submit)="onSaveProduct()" class="space-y-5 text-xs">
-        <div>
-          <label class="label-editorial">Nombre de la Prenda</label>
-          <input [(ngModel)]="formName" name="name" type="text" required
-                 class="input-editorial" />
-        </div>
+      <div class="pt-6 border-t border-surface-500/50">
+        <a routerLink="/" class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-accent-600 hover:bg-accent-50/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+          </svg>
+          <span>Ir a Tienda</span>
+        </a>
+      </div>
+    </nav>
 
-        <div>
-          <label class="label-editorial">Descripción</label>
-          <textarea [(ngModel)]="formDescription" name="description" rows="3" required
-                    class="input-editorial !py-2.5"></textarea>
-        </div>
-
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="label-editorial">Precio ($)</label>
-            <input [(ngModel)]="formPrice" name="price" type="number" step="0.01" required
-                   class="input-editorial" />
-          </div>
-          <div>
-            <label class="label-editorial">Stock</label>
-            <input [(ngModel)]="formStock" name="stock" type="number" required
-                   class="input-editorial" />
-          </div>
-        </div>
-
-        <div>
-          <label class="label-editorial">Categoría</label>
-          <select [(ngModel)]="formCategoryId" name="categoryId" required
-                  class="input-editorial">
-            <option *ngFor="let cat of categories()" [value]="cat.id">{{ cat.name }}</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="label-editorial">Estilo (Moda)</label>
-          <select [(ngModel)]="formStyle" name="style" required
-                  class="input-editorial">
-            <option value="minimalista">Minimalista</option>
-            <option value="casual">Casual</option>
-            <option value="elegante">Elegante</option>
-            <option value="urbano">Urbano</option>
-            <option value="deportivo">Deportivo</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="label-editorial">URL de Imagen</label>
-          <input [(ngModel)]="formImageUrl" name="imageUrl" type="text" placeholder="https://images.unsplash.com/..."
-                 class="input-editorial" />
-        </div>
-
-        <button type="submit" 
-                class="w-full btn-accent shadow-card mt-2">
-          {{ editMode() ? 'Actualizar Prenda' : 'Guardar Prenda' }}
-        </button>
-
-        <button *ngIf="editMode()" (click)="cancelEdit()" type="button" 
-                class="w-full btn-outline shadow-card">
-          Cancelar
-        </button>
-      </form>
+    <!-- Admin profile info and exit -->
+    <div class="p-4 border-t border-surface-500/60 bg-surface-100 flex items-center space-x-3">
+      <div class="h-8 w-8 rounded-full bg-accent-500 text-white font-serif flex items-center justify-center font-bold text-sm">
+        {{ authService.currentUser()?.name?.substring(0, 1) || 'A' }}
+      </div>
+      <div class="flex-1 min-w-0">
+        <span class="block text-xs font-semibold text-ink-900 truncate">{{ authService.currentUser()?.name || 'Administrador' }}</span>
+        <span class="block text-[10px] text-ink-400 truncate">{{ authService.currentUser()?.email }}</span>
+      </div>
+      <button (click)="authService.logout()" title="Cerrar Sesión" class="text-ink-400 hover:text-rose-500 transition-colors p-1.5 focus:outline-none">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+        </svg>
+      </button>
     </div>
-  </div>
+  </aside>
 
-  <!-- 3. ORDERS DISPATCH PANEL TAB -->
-  <div *ngIf="currentTab() === 'orders'" class="rounded-editorial border border-surface-500/50 bg-white p-6 shadow-card overflow-hidden">
-    <h3 class="font-serif text-sm font-medium text-ink-900 uppercase tracking-widest border-b border-surface-500 pb-3 mb-6">
-      Despacho y Seguimiento de Órdenes
-    </h3>
-    
-    <div *ngIf="orders().length === 0" class="py-16 text-center text-ink-400 font-light">
-      Aún no se han recibido compras de clientes.
-    </div>
+  <!-- 2. MOBILE HEADER & NAVIGATION -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+    <!-- Top Mobile Bar -->
+    <header class="lg:hidden bg-white border-b border-surface-500/60 h-16 flex items-center justify-between px-6 sticky top-0 z-40">
+      <div class="flex items-center space-x-3">
+        <button (click)="toggleMobileSidebar()" class="text-ink-600 hover:text-ink-900 focus:outline-none">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+          </svg>
+        </button>
+        <span class="font-serif text-lg font-semibold tracking-wider text-ink-900">TEXTILBACK</span>
+      </div>
+      <span class="bg-accent-50 text-accent-600 border border-accent-200 text-[8px] font-bold tracking-widest px-2 py-0.5 rounded-full">ADMIN</span>
+    </header>
 
-    <div *ngIf="orders().length > 0" class="space-y-6 text-xs">
-      <div *ngFor="let order of orders()" 
-           class="border border-surface-500/50 rounded-editorial p-6 bg-white space-y-5 shadow-card">
-        
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-surface-500/30 pb-4">
-          <div>
-            <strong class="text-sm font-semibold text-ink-900 font-mono">{{ order.orderNumber }}</strong>
-            <span class="block text-[10px] text-ink-400 tracking-wide font-light mt-1">Cliente: {{ order.user?.name || 'Cliente Invitado' }} ({{ order.user?.email || 'N/A' }}) &bull; {{ order.createdAt | date:'short' }}</span>
-          </div>
-          <div class="font-semibold text-ink-900 font-mono text-sm sm:text-right">
-            Total: $ {{ order.totalAmount | number:'1.2-2' }}
-          </div>
-        </div>
+    <!-- Mobile Drawer Overlay (sliding drawer) -->
+    <div *ngIf="isMobileSidebarOpen()" class="fixed inset-0 z-50 flex lg:hidden animate-fade-in">
+      <!-- Backdrop -->
+      <div (click)="closeMobileSidebar()" class="fixed inset-0 bg-black/40 backdrop-blur-sm"></div>
 
-        <!-- Expandable Items List -->
-        <div class="space-y-3">
-          <span class="label-editorial !mb-1">Detalle del Pedido</span>
-          <div class="space-y-2">
-            <div *ngFor="let item of order.orderItems" class="flex justify-between text-xs py-1.5 border-b border-surface-400/20 text-ink-600">
-              <span class="font-medium text-ink-900">{{ item.product.name }} <span class="text-ink-400 font-light">(x{{ item.quantity }})</span></span>
-              <span class="font-mono text-ink-900 font-semibold">$ {{ item.price | number:'1.2-2' }} c/u</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Update Order Action form -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-4 border-t border-surface-500/30 items-end">
-          <div>
-            <label class="label-editorial">Estado de Entrega</label>
-            <select [value]="order.status" 
-                    #statusSelect
-                    class="input-editorial">
-              <option value="PENDING">PENDING</option>
-              <option value="PAID">PAID</option>
-              <option value="SHIPPED">SHIPPED</option>
-              <option value="DELIVERED">DELIVERED</option>
-              <option value="CANCELLED">CANCELLED</option>
-            </select>
-          </div>
-
-          <div>
-            <label class="label-editorial">Código de Seguimiento (Tracking)</label>
-            <input [value]="order.trackingNumber || ''" 
-                   #trackingInput
-                   type="text" 
-                   placeholder="Ingresa tracking"
-                   class="input-editorial" />
-          </div>
-
-          <button (click)="onUpdateOrder(order.id, statusSelect.value, trackingInput.value)" 
-                  class="btn-accent shadow-card">
-            Actualizar Pedido
+      <!-- Drawer Content -->
+      <aside class="relative flex flex-col w-64 max-w-xs bg-white h-full shadow-elevated border-r border-surface-500/40 z-50 animate-scale-in">
+        <div class="p-6 border-b border-surface-500/50 flex items-center justify-between">
+          <h1 class="font-serif text-lg font-semibold tracking-wider text-ink-900">TEXTILBACK</h1>
+          <button (click)="closeMobileSidebar()" class="text-ink-600 hover:text-ink-900 p-1.5 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
-      </div>
+
+        <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto" (click)="closeMobileSidebar()">
+          <a routerLink="dashboard" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+             class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+            <span>Dashboard</span>
+          </a>
+          <a routerLink="products" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+             class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+            <span>Inventario</span>
+          </a>
+          <a routerLink="categories" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+             class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+            <span>Categorías</span>
+          </a>
+          <a routerLink="orders" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+             class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+            <span>Pedidos</span>
+          </a>
+          <a routerLink="users" routerLinkActive="bg-surface-300 text-ink-900 border-l-2 border-accent-500 font-semibold"
+             class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-ink-600 hover:text-ink-900 hover:bg-surface-300/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+            <span>Clientes</span>
+          </a>
+          <div class="pt-6 border-t border-surface-500/50">
+            <a routerLink="/" class="flex items-center space-x-3 px-4 py-3 rounded-editorial text-accent-600 hover:bg-accent-50/50 transition-all duration-200 text-xs uppercase tracking-editorial font-medium">
+              <span>Ir a Tienda</span>
+            </a>
+          </div>
+        </nav>
+
+        <div class="p-4 border-t border-surface-500/60 bg-surface-100 flex items-center space-x-3" (click)="closeMobileSidebar()">
+          <div class="h-8 w-8 rounded-full bg-accent-500 text-white font-serif flex items-center justify-center font-bold text-sm">
+            {{ authService.currentUser()?.name?.substring(0, 1) || 'A' }}
+          </div>
+          <div class="flex-1 min-w-0">
+            <span class="block text-xs font-semibold text-ink-900 truncate">{{ authService.currentUser()?.name || 'Administrador' }}</span>
+            <span class="block text-[10px] text-ink-400 truncate">{{ authService.currentUser()?.email }}</span>
+          </div>
+          <button (click)="authService.logout()" class="text-ink-400 hover:text-rose-500 transition-colors p-1.5 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
+            </svg>
+          </button>
+        </div>
+      </aside>
     </div>
+
+    <!-- 3. MAIN WORKSPACE CONTENT PANEL -->
+    <main class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8 focus:outline-none">
+      <router-outlet></router-outlet>
+    </main>
   </div>
 </div>

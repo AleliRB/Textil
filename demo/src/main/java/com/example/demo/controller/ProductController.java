@@ -78,4 +78,21 @@ public class ProductController {
     public ResponseEntity<Category> createCategory(@Valid @RequestBody Category category) {
         return ResponseEntity.ok(productService.createCategory(category));
     }
+
+    @PutMapping("/categories/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Category> updateCategory(
+            @PathVariable Long id,
+            @Valid @RequestBody Category category) {
+        return ResponseEntity.ok(productService.updateCategory(id, category));
+    }
+
+    @DeleteMapping("/categories/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<?> deleteCategory(@PathVariable Long id) {
+        productService.deleteCategory(id);
+        Map<String, String> response = new HashMap<>();
+        response.put("message", "Categoría eliminada exitosamente");
+        return ResponseEntity.ok(response);
+    }
 }

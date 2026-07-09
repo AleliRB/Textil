@@ -99,4 +99,31 @@ public class ProductService {
         }
         return categoryRepository.save(category);
     }
+
+    @Transactional
+    public Category updateCategory(Long id, Category categoryDetails) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada con el ID: " + id));
+
+        category.setName(categoryDetails.getName());
+        category.setDescription(categoryDetails.getDescription());
+        category.setImageUrl(categoryDetails.getImageUrl());
+        category.setActive(categoryDetails.isActive());
+        category.setSlug(categoryDetails.getName().toLowerCase().replaceAll("[^a-z0-9]", "-"));
+
+        return categoryRepository.save(category);
+    }
+
+    @Transactional
+    public void deleteCategory(Long id) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Categoría no encontrada con el ID: " + id));
+
+        List<Product> products = productRepository.findActiveByCategoryId(id);
+        if (!products.isEmpty()) {
+            throw new com.example.demo.exception.BadRequestException("No se puede eliminar la categoría porque tiene productos activos asociados");
+        }
+
+        categoryRepository.delete(category);
+    }
 }

@@ -1,0 +1,226 @@
+<div class="space-y-8 animate-fade-in">
+  
+  <!-- Header Section -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-surface-500 pb-5 gap-4">
+    <div>
+      <span class="label-editorial text-accent-500 mb-1 block">Fulfillment y Logística</span>
+      <h1 class="font-serif text-2xl font-normal text-ink-900">Seguimiento de Pedidos</h1>
+      <p class="text-xs text-ink-400 font-light mt-1">Control de transacciones, despachos, envíos y códigos de tracking</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Bar (Shopify style) -->
+  <div class="bg-white border border-surface-500/50 rounded-editorial p-4 shadow-card flex flex-col md:flex-row items-center gap-4 text-xs">
+    
+    <!-- Search Query -->
+    <div class="w-full md:flex-1 relative">
+      <input [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" 
+             type="text" 
+             placeholder="Buscar pedido por código, nombre de cliente o correo..."
+             class="input-editorial !py-2.5 !pl-10 !text-xs" />
+      <span class="absolute left-3 top-3.5 text-ink-400">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+        </svg>
+      </span>
+    </div>
+
+    <!-- Filter by Status -->
+    <div class="w-full md:w-56">
+      <select [ngModel]="selectedStatus()" (ngModelChange)="selectedStatus.set($event)" 
+              class="input-editorial !py-2.5 !text-xs">
+        <option value="">Todos los Estados</option>
+        <option value="PENDING">PENDING (Pendiente)</option>
+        <option value="PAID">PAID (Pagado)</option>
+        <option value="SHIPPED">SHIPPED (Enviado)</option>
+        <option value="DELIVERED">DELIVERED (Entregado)</option>
+        <option value="CANCELLED">CANCELLED (Cancelado)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading()" class="flex h-64 items-center justify-center">
+    <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+  </div>
+
+  <!-- Orders List Table -->
+  <div *ngIf="!isLoading()" class="rounded-editorial border border-surface-500/50 bg-white shadow-card overflow-hidden">
+    <div class="overflow-x-auto text-xs">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-surface-500 bg-surface-100 text-ink-400 uppercase text-[9px] font-semibold tracking-wider">
+            <th class="py-3 px-6">Código Pedido</th>
+            <th class="py-3 px-6">Cliente</th>
+            <th class="py-3 px-6">Detalles de Compra</th>
+            <th class="py-3 px-6 text-center">Fulfillment</th>
+            <th class="py-3 px-6 text-right">Monto</th>
+            <th class="py-3 px-6 text-right">Acciones</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-surface-400/20">
+          <tr *ngIf="getFilteredOrders().length === 0">
+            <td colspan="6" class="py-12 text-center text-ink-400 font-light italic">
+              No se encontraron pedidos en el historial.
+            </td>
+          </tr>
+          <tr *ngFor="let order of getFilteredOrders()" class="text-ink-600 hover:bg-surface-100/50 transition-colors duration-150">
+            <!-- Code -->
+            <td class="py-4 px-6 font-semibold text-ink-900 font-mono">{{ order.orderNumber }}</td>
+            
+            <!-- Customer -->
+            <td class="py-4 px-6">
+              <span class="block font-semibold text-ink-900">{{ order.user?.name || 'Cliente Invitado' }}</span>
+              <span class="block text-[10px] text-ink-400">{{ order.user?.email || 'Sin correo' }}</span>
+            </td>
+
+            <!-- Items summary -->
+            <td class="py-4 px-6 max-w-xs">
+              <span class="block font-light text-ink-500 truncate">
+                <span *ngFor="let item of order.orderItems; let last = last">
+                  {{ item.product.name }} (x{{ item.quantity }}){{ !last ? ', ' : '' }}
+                </span>
+              </span>
+              <span class="block text-[8px] text-ink-400 font-mono mt-0.5">{{ order.createdAt | date:'short' }}</span>
+            </td>
+            
+            <!-- Fulfillment Status -->
+            <td class="py-4 px-6 text-center">
+              <span class="px-2.5 py-0.5 rounded-full text-[9px] font-semibold tracking-wide uppercase"
+                    [ngClass]="{
+                      'bg-amber-50 text-amber-700 border border-amber-200': order.status === 'PENDING',
+                      'bg-emerald-50 text-emerald-700 border border-emerald-200': order.status === 'PAID',
+                      'bg-blue-50 text-blue-700 border border-blue-200': order.status === 'SHIPPED',
+                      'bg-surface-300 text-ink-600 border border-surface-500': order.status === 'DELIVERED',
+                      'bg-red-50 text-red-700 border border-red-200': order.status === 'CANCELLED'
+                    }">
+                {{ order.status }}
+              </span>
+            </td>
+            
+            <!-- Amount -->
+            <td class="py-4 px-6 text-right font-semibold text-ink-900 font-mono">$ {{ order.totalAmount | number:'1.2-2' }}</td>
+            
+            <!-- Actions -->
+            <td class="py-4 px-6 text-right">
+              <button (click)="openDispatchDrawer(order)" 
+                      class="text-accent-500 hover:text-accent-700 uppercase font-bold text-[10px] tracking-editorial transition-colors focus:outline-none">
+                Despachar
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SLIDING DRAWER FORM OVERLAY (Fulfillment Panel) -->
+  <div *ngIf="isDrawerOpen()" class="fixed inset-0 z-50 flex justify-end animate-fade-in">
+    <!-- Backdrop -->
+    <div (click)="closeDrawer()" class="fixed inset-0 bg-black/30 backdrop-blur-xs"></div>
+
+    <!-- Drawer Content Panel -->
+    <aside class="relative w-full max-w-lg bg-white h-full shadow-elevated border-l border-surface-500/50 z-50 flex flex-col justify-between animate-scale-in">
+      
+      <!-- Drawer Header -->
+      <div class="p-6 border-b border-surface-500 flex items-center justify-between">
+        <div>
+          <span class="label-editorial text-accent-500 mb-0.5 block">Logística</span>
+          <h3 class="font-serif text-lg font-normal text-ink-900">
+            Fulfillment de Pedido
+          </h3>
+        </div>
+        <button (click)="closeDrawer()" class="text-ink-400 hover:text-ink-900 p-1.5 focus:outline-none">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Drawer Scrollable Form & Details -->
+      <div class="flex-1 overflow-y-auto p-6 space-y-6 text-xs text-ink-600">
+        
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 gap-4 bg-surface-100 p-4 rounded-editorial border border-surface-500/40">
+          <div>
+            <span class="label-editorial !mb-0.5">Código Único</span>
+            <strong class="text-ink-900 font-mono text-sm">{{ selectedOrder()?.orderNumber }}</strong>
+          </div>
+          <div>
+            <span class="label-editorial !mb-0.5">Monto Total</span>
+            <strong class="text-ink-900 font-mono text-sm">$ {{ selectedOrder()?.totalAmount | number:'1.2-2' }}</strong>
+          </div>
+        </div>
+
+        <!-- Order Items Detail -->
+        <div class="space-y-3">
+          <span class="label-editorial !mb-1">Detalle del Pedido</span>
+          <div class="border border-surface-500/30 rounded-editorial overflow-hidden bg-white">
+            <div *ngFor="let item of selectedOrder()?.orderItems" 
+                 class="flex items-center justify-between p-3 border-b border-surface-500/20 last:border-0">
+              <div class="flex items-center space-x-3">
+                <img [src]="item.product.imageUrl" alt="img" class="w-8 h-8 rounded-sm object-cover bg-surface-300" />
+                <div>
+                  <span class="block font-semibold text-ink-900 max-w-[180px] truncate">{{ item.product.name }}</span>
+                  <span class="block text-[9px] text-ink-400 uppercase tracking-wide capitalize">Estilo: {{ item.product.style }}</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <span class="block font-mono text-ink-900">{{ item.quantity }} uds</span>
+                <span class="block text-[10px] text-ink-400 font-mono">$ {{ item.price | number:'1.2-2' }} c/u</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shipping Address -->
+        <div class="space-y-2">
+          <span class="label-editorial !mb-0.5">Dirección de Despacho</span>
+          <p class="bg-surface-200/50 p-3 rounded-editorial border border-surface-500/30 leading-relaxed font-light text-ink-900">
+            {{ selectedOrder()?.shippingAddress }}
+          </p>
+        </div>
+
+        <!-- Seperator Line -->
+        <div class="border-t border-surface-500/40"></div>
+
+        <!-- Action Forms -->
+        <form id="dispatchForm" (submit)="onUpdateDispatch()" class="space-y-4">
+          <!-- Status Dropdown -->
+          <div>
+            <label class="label-editorial">Estado de Fulfillment / Entrega</label>
+            <select [(ngModel)]="formStatus" name="status" required
+                    class="input-editorial">
+              <option value="PENDING">PENDING (Pendiente - Sin pago)</option>
+              <option value="PAID">PAID (Pagado - Pendiente de despacho)</option>
+              <option value="SHIPPED">SHIPPED (Despachado y en tránsito)</option>
+              <option value="DELIVERED">DELIVERED (Entregado al cliente)</option>
+              <option value="CANCELLED">CANCELLED (Cancelado y devuelto a stock)</option>
+            </select>
+          </div>
+
+          <!-- Tracking Code -->
+          <div>
+            <label class="label-editorial">Código de Seguimiento (Tracking Number)</label>
+            <input [(ngModel)]="formTrackingNumber" name="trackingNumber" type="text"
+                   placeholder="Ej: Courier-123456789"
+                   class="input-editorial" />
+            <span class="block text-[10px] text-ink-400 font-light mt-1">Este código permitirá al comprador ver el rastreo en su panel personal.</span>
+          </div>
+        </form>
+      </div>
+
+      <!-- Drawer Footer Actions -->
+      <div class="p-6 border-t border-surface-500 bg-surface-100 flex items-center space-x-3">
+        <button type="submit" form="dispatchForm" 
+                class="flex-1 btn-accent shadow-card">
+          Actualizar Pedido
+        </button>
+        <button (click)="closeDrawer()" type="button" 
+                class="flex-1 btn-outline bg-white shadow-card">
+          Cancelar
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>
