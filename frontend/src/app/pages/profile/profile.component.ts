@@ -1,7 +1,7 @@
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ProfileService } from '../../services/profile.service';
 import { AuthService } from '../../services/auth.service';
 import { OrderService } from '../../services/order.service';
@@ -14,7 +14,7 @@ import { User, Address, Notification, Product } from '../../types';
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule],
   templateUrl: './profile.component.html',
   styleUrl: './profile.component.scss'
 })
@@ -98,7 +98,12 @@ export class ProfileComponent implements OnInit {
  
     this.route.queryParams.subscribe(params => {
       if (params['tab']) {
-        this.selectedTab.set(params['tab']);
+        const tab = params['tab'];
+        if (tab === 'security' || tab === 'settings') {
+          this.selectedTab.set('personal-info');
+        } else {
+          this.selectedTab.set(tab);
+        }
       }
     });
  
@@ -383,18 +388,14 @@ export class ProfileComponent implements OnInit {
  
   getLevelIcon(level: string): string {
     const lvl = level?.toLowerCase();
-    if (lvl === 'platino') return '🏆';
-    if (lvl === 'oro') return '🥇';
-    if (lvl === 'plata') return '🥈';
-    return '🥉';
+    if (lvl === 'platino') return 'Platino';
+    if (lvl === 'oro') return 'Oro';
+    if (lvl === 'plata') return 'Plata';
+    return 'Bronce';
   }
- 
+
   getBadgeIcon(iconName: string): string {
-    const name = iconName?.toLowerCase();
-    if (name === 'shopping-bag') return '🛍️';
-    if (name === 'fire') return '🔥';
-    if (name === 'sparkles') return '✨';
-    return '🏅';
+    return iconName || '';
   }
  
   // Notifications logic
