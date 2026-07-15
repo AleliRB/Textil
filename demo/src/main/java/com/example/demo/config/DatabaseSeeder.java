@@ -75,15 +75,29 @@ public class DatabaseSeeder implements CommandLineRunner {
                     .build());
 
             // Default Customer (customer@textil.com / customer123)
-            userRepository.save(User.builder()
+            User customer = userRepository.save(User.builder()
                     .name("Alejandra Cliente")
                     .email("customer@textil.com")
                     .passwordHash(passwordEncoder.encode("customer123"))
                     .role(customerRole)
                     .phone("+51 999888777")
                     .address("Calle Alcanfores 456, Lima")
+                    .points(450)
+                    .level("Plata")
                     .build());
-            logger.info("Usuarios creados: admin@textil.com (admin123) y customer@textil.com (customer123)");
+ 
+            // Seed initial points history
+            jdbcTemplate.execute("INSERT INTO points_history (user_id, points, description, created_at) VALUES (" + customer.getId() + ", 200, 'Bono de bienvenida al Club VIP', NOW())");
+            jdbcTemplate.execute("INSERT INTO points_history (user_id, points, description, created_at) VALUES (" + customer.getId() + ", 250, 'Puntos acumulados por compra TX-20260708-A9B8C7D6', NOW())");
+ 
+            // Seed initial badges
+            jdbcTemplate.execute("INSERT INTO user_badges (user_id, name, description, icon, earned_at) VALUES (" + customer.getId() + ", 'Primera Compra', 'Felicidades por realizar tu primer pedido premium en TextilValle.', 'shopping-bag', NOW())");
+            jdbcTemplate.execute("INSERT INTO user_badges (user_id, name, description, icon, earned_at) VALUES (" + customer.getId() + ", 'Rango Plata', 'Alcanzaste la categoría VIP Plata en TextilValle.', 'award', NOW())");
+ 
+            // Seed initial coupon
+            jdbcTemplate.execute("INSERT INTO user_rewards (user_id, code, discount_percentage, description, used, created_at, expiry_date) VALUES (" + customer.getId() + ", 'BIENVENIDA10', 10.00, 'Cupón de bienvenida: 10% de descuento', 0, NOW(), DATE_ADD(NOW(), INTERVAL 30 DAY))");
+ 
+            logger.info("Usuarios creados con datos de fidelidad: admin@textil.com (admin123) y customer@textil.com (customer123)");
         }
 
         // 3. Seed Categories

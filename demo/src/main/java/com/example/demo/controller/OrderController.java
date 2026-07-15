@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import com.example.demo.config.UserDetailsImpl;
 import com.example.demo.dto.CheckoutDto;
+import com.example.demo.dto.CheckoutResponseDto;
 import com.example.demo.entity.Order;
 import com.example.demo.entity.OrderStatus;
 import com.example.demo.service.OrderService;
@@ -34,7 +35,7 @@ public class OrderController {
     }
 
     @PostMapping("/checkout")
-    public ResponseEntity<Order> checkout(@Valid @RequestBody CheckoutDto checkoutDto) {
+    public ResponseEntity<CheckoutResponseDto> checkout(@Valid @RequestBody CheckoutDto checkoutDto) {
         return ResponseEntity.ok(orderService.checkout(getLoggedInUserId(), checkoutDto));
     }
 

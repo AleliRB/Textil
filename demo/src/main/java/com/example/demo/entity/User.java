@@ -45,6 +45,30 @@ public class User {
     @Column(nullable = false)
     private boolean blocked = false;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private int points = 0;
+
+    @Builder.Default
+    @Column(nullable = false)
+    private String level = "Bronce";
+ 
+    @Column(name = "last_name")
+    private String lastName;
+ 
+    private String city;
+    private String country;
+ 
+    @Column(name = "postal_code")
+    private String postalCode;
+ 
+    @Builder.Default
+    @Column(name = "two_factor_enabled", nullable = false)
+    private boolean twoFactorEnabled = false;
+ 
+    @Column(name = "two_factor_secret")
+    private String twoFactorSecret;
+ 
     @Column(name = "deleted_at")
     private LocalDateTime deletedAt;
 

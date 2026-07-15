@@ -13,8 +13,8 @@ export class OrderService {
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 
-  checkout(shippingAddress: string, paymentMethod: string): Observable<Order> {
-    return this.http.post<Order>(`${this.apiUrl}/checkout`, { shippingAddress, paymentMethod }, {
+  checkout(shippingAddress: string, paymentMethod: string, couponCode?: string): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/checkout`, { shippingAddress, paymentMethod, couponCode }, {
       headers: this.authService.getAuthHeaders()
     });
   }

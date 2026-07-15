@@ -4,6 +4,8 @@ import com.example.demo.dto.AIChatResponseDto;
 import com.example.demo.entity.*;
 import com.example.demo.repository.AIPreferenceRepository;
 import com.example.demo.repository.ProductRepository;
+import com.example.demo.repository.UserRepository;
+import com.example.demo.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,6 +41,9 @@ public class GeminiService {
     @Autowired
     private WishlistService wishlistService;
 
+    @Autowired
+    private UserRepository userRepository;
+
     private final RestTemplate restTemplate = new RestTemplate();
 
     @Transactional
@@ -52,7 +57,8 @@ public class GeminiService {
             preference = aiPreferenceRepository.findByUserId(userId)
                     .orElseGet(() -> aiPreferenceRepository.save(
                             AIPreference.builder()
-                                    .user(orderService.getOrderById(1L, userId, true).getUser()) // Fetch active user securely
+                                    .user(userRepository.findById(userId)
+                                            .orElseThrow(() -> new ResourceNotFoundException("Usuario no encontrado")))
                                     .preferredStyles("casual, minimalista")
                                     .bodyType("promedio")
                                     .favoriteColors("azul, negro, blanco")

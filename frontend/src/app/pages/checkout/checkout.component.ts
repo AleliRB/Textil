@@ -5,6 +5,9 @@ import { Router, RouterLink } from '@angular/router';
 import { CartService } from '../../services/cart.service';
 import { OrderService } from '../../services/order.service';
 import { AuthService } from '../../services/auth.service';
+import { LoyaltyService } from '../../services/loyalty.service';
+import { ProfileService } from '../../services/profile.service';
+import { Address } from '../../types';
 
 export interface ShippingAddress {
   id?: string;
@@ -51,24 +54,55 @@ export class CheckoutComponent implements OnInit {
   marcarPredeterminada = false;
 
   savedAddresses = signal<ShippingAddress[]>([]);
-  selectedAddressId = signal<string | null>(null);
-
+  selectedAddressId = signal<any>(null);
+ 
   // Payment inputs
   paymentMethod = signal<'TARJETA_CREDITO' | 'PAYPAL'>('TARJETA_CREDITO');
   cardName = '';
   cardNumber = '';
   cardExpiry = '';
   cardCvv = '';
-
+ 
   isProcessingCheckout = signal<boolean>(false);
   errorValMessage = signal<string>('');
-
+ 
+  // Loyalty coupon signals
+  couponCode = signal<string>('');
+  discount = signal<number>(0);
+  discountPercent = signal<number>(0);
+  couponMessage = signal<string>('');
+  couponError = signal<boolean>(false);
+ 
   constructor(
     public cartService: CartService,
     private orderService: OrderService,
     public authService: AuthService,
+    public loyaltyService: LoyaltyService,
+    public profileService: ProfileService,
     private router: Router
   ) {}
+ 
+  applyCoupon(): void {
+    const code = this.couponCode().trim();
+    if (!code) return;
+ 
+    this.loyaltyService.validateCoupon(code).subscribe({
+      next: (res) => {
+        this.couponError.set(false);
+        this.discountPercent.set(res.discountPercentage);
+        const total = this.cartService.totalPrice();
+        const disc = (total * res.discountPercentage) / 100;
+        this.discount.set(disc);
+        this.couponMessage.set(`Cupón '${res.code}' aplicado con éxito.`);
+      },
+      error: (err) => {
+        this.couponError.set(true);
+        this.discountPercent.set(0);
+        this.discount.set(0);
+        this.couponMessage.set(err.error?.message || 'Cupón inválido o expirado.');
+      }
+    });
+  }
 
   ngOnInit(): void {
     const user = this.authService.currentUser();
@@ -78,30 +112,32 @@ export class CheckoutComponent implements OnInit {
     this.loadSavedAddresses();
   }
 
-  getStorageKey(): string {
-    const user = this.authService.currentUser();
-    return user ? `saved_addresses_${user.id}` : 'saved_addresses_guest';
-  }
-
   loadSavedAddresses(): void {
-    const key = this.getStorageKey();
-    const stored = localStorage.getItem(key);
-    if (stored) {
-      try {
-        const addresses: ShippingAddress[] = JSON.parse(stored);
-        this.savedAddresses.set(addresses);
-        
-        // Find default address
-        const def = addresses.find(a => a.isDefault);
-        if (def) {
-          this.selectAddress(def);
+    if (this.authService.isAuthenticated()) {
+      this.profileService.getAddresses().subscribe({
+        next: (addresses) => {
+          this.savedAddresses.set(addresses as any);
+          const def = addresses.find(a => a.isDefault);
+          if (def) {
+            this.selectAddress(def as any);
+          }
         }
-      } catch (e) {
-        console.error('Error loading saved addresses', e);
+      });
+    } else {
+      const stored = localStorage.getItem('saved_addresses_guest');
+      if (stored) {
+        try {
+          const addresses = JSON.parse(stored);
+          this.savedAddresses.set(addresses);
+          const def = addresses.find((a: any) => a.isDefault);
+          if (def) {
+            this.selectAddress(def);
+          }
+        } catch (e) {}
       }
     }
   }
-
+ 
   selectAddress(addr: ShippingAddress): void {
     this.selectedAddressId.set(addr.id || null);
     this.receiverName = addr.receiverName;
@@ -113,7 +149,7 @@ export class CheckoutComponent implements OnInit {
     this.exactAddress = addr.exactAddress;
     this.reference = addr.reference || '';
     this.postalCode = addr.postalCode || '';
-    this.addressType = addr.addressType;
+    this.addressType = addr.addressType as any;
     this.marcarPredeterminada = !!addr.isDefault;
   }
 
@@ -174,14 +210,18 @@ export class CheckoutComponent implements OnInit {
 
     // Process address saving if requested
     if (this.guardarDireccion) {
-      this.saveAddressToStorage();
+      this.saveAddressToDatabase();
     }
-
-    this.orderService.checkout(structuredAddress, this.paymentMethod()).subscribe({
-      next: (order) => {
+ 
+    const coupon = this.couponCode().trim() || undefined;
+    this.orderService.checkout(structuredAddress, this.paymentMethod(), coupon).subscribe({
+      next: (res) => {
         this.isProcessingCheckout.set(false);
         this.cartService.clear();
-        this.router.navigate(['/order-confirmation', order.orderNumber]);
+        if (res.notifications && res.notifications.length > 0) {
+          this.loyaltyService.setPendingNotifications(res.notifications);
+        }
+        this.router.navigate(['/order-confirmation', res.order.orderNumber]);
       },
       error: (err) => {
         this.isProcessingCheckout.set(false);
@@ -189,27 +229,11 @@ export class CheckoutComponent implements OnInit {
       }
     });
   }
-
-  saveAddressToStorage(): void {
-    const key = this.getStorageKey();
-    let addresses: ShippingAddress[] = [];
-    const stored = localStorage.getItem(key);
-    if (stored) {
-      try {
-        addresses = JSON.parse(stored);
-      } catch (e) {}
-    }
-
-    // Create unique ID for address if it's new
-    const id = this.selectedAddressId() || 'addr_' + Date.now();
-
-    // If marked as default, unmark others
-    if (this.marcarPredeterminada) {
-      addresses.forEach(a => a.isDefault = false);
-    }
-
-    const newAddress: ShippingAddress = {
-      id,
+ 
+  saveAddressToDatabase(): void {
+    if (!this.authService.isAuthenticated()) return;
+ 
+    const payload: Address = {
       receiverName: this.receiverName.trim(),
       phone: this.phone.trim(),
       country: this.country.trim(),
@@ -222,13 +246,16 @@ export class CheckoutComponent implements OnInit {
       addressType: this.addressType,
       isDefault: this.marcarPredeterminada
     };
-
-    // Filter out existing and push new/updated
-    addresses = addresses.filter(a => a.id !== id);
-    addresses.push(newAddress);
-
-    localStorage.setItem(key, JSON.stringify(addresses));
-    this.savedAddresses.set(addresses);
-    this.selectedAddressId.set(id);
+ 
+    const id = this.selectedAddressId();
+    if (id && !String(id).startsWith('addr_')) {
+      this.profileService.updateAddress(Number(id), payload).subscribe({
+        next: () => this.loadSavedAddresses()
+      });
+    } else {
+      this.profileService.addAddress(payload).subscribe({
+        next: () => this.loadSavedAddresses()
+      });
+    }
   }
 }

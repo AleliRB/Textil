@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, of } from 'rxjs';
 import { AIChatResponse, Product } from '../types';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
@@ -28,12 +28,32 @@ export class AIService {
   ]);
 
   isLoading = signal<boolean>(false);
+  guestMessageCount = signal<number>(0);
 
   constructor(private http: HttpClient, private authService: AuthService) {
     this.loadHistoryFromSession();
+    this.loadGuestCountFromSession();
   }
 
-  sendMessage(messageText: string): Observable<AIChatResponse> {
+  sendMessage(messageText: string): Observable<any> {
+    // Check local guest limit
+    if (!this.authService.isAuthenticated()) {
+      if (this.guestMessageCount() >= 5) {
+        const warningMsg: ChatMessage = {
+          sender: 'ai',
+          text: 'Has alcanzado el límite de 5 consultas gratuitas para invitados. Por favor, inicia sesión para continuar conversando con tu Asistente de Estilo Virtual.',
+          timestamp: new Date()
+        };
+        this.messages.update(prev => [...prev, warningMsg]);
+        return of(null);
+      }
+
+      // Increment count
+      const newCount = this.guestMessageCount() + 1;
+      this.guestMessageCount.set(newCount);
+      sessionStorage.setItem('guest_chat_count', newCount.toString());
+    }
+
     const userMsg: ChatMessage = {
       sender: 'user',
       text: messageText,
@@ -60,9 +80,17 @@ export class AIService {
           this.isLoading.set(false);
         },
         error: (err) => {
+          let text = 'Disculpe, tuve un problema al conectarme con mis servidores de moda. Por favor, intentelo de nuevo en unos momentos.';
+          if (err.status === 403) {
+            text = 'Has alcanzado el límite de 5 consultas gratuitas para invitados. Por favor, inicia sesión para continuar chateando.';
+            if (!this.authService.isAuthenticated()) {
+              this.guestMessageCount.set(5);
+              sessionStorage.setItem('guest_chat_count', '5');
+            }
+          }
           const errorMsg: ChatMessage = {
             sender: 'ai',
-            text: 'Disculpe, tuve un problema al conectarme con mis servidores de moda. Por favor, intentelo de nuevo en unos momentos.',
+            text: text,
             timestamp: new Date()
           };
           this.messages.update(prev => [...prev, errorMsg]);
@@ -80,6 +108,10 @@ export class AIService {
     };
     this.messages.set([defaultMsg]);
     sessionStorage.removeItem('chat_history');
+    if (!this.authService.isAuthenticated()) {
+      this.guestMessageCount.set(0);
+      sessionStorage.removeItem('guest_chat_count');
+    }
   }
 
   private saveHistoryToSession(): void {
@@ -97,6 +129,15 @@ export class AIService {
           timestamp: new Date(m.timestamp)
         }));
         this.messages.set(formatted);
+      } catch (e) {}
+    }
+  }
+
+  private loadGuestCountFromSession(): void {
+    const savedCount = sessionStorage.getItem('guest_chat_count');
+    if (savedCount) {
+      try {
+        this.guestMessageCount.set(parseInt(savedCount, 10));
       } catch (e) {}
     }
   }

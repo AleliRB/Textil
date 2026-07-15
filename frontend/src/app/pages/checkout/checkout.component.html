@@ -336,13 +336,39 @@
           </div>
         </div>
 
+        <!-- Coupon Code Form -->
+        <div *ngIf="authService.isAuthenticated()" class="space-y-2 pt-2 pb-1 border-t border-surface-400/20">
+          <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">¿Tienes un cupón?</label>
+          <div class="flex space-x-2">
+            <input [ngModel]="couponCode()"
+                   (ngModelChange)="couponCode.set($event)"
+                   type="text"
+                   placeholder="Código de cupón"
+                   class="input-editorial flex-1 !py-1.5 !px-3 !text-[11px] uppercase tracking-wider" />
+            <button type="button"
+                    (click)="applyCoupon()"
+                    class="px-4 py-1.5 bg-ink-900 hover:bg-ink-800 text-white rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors focus:outline-none">
+              Aplicar
+            </button>
+          </div>
+          <p *ngIf="couponMessage()"
+             class="text-[9px] mt-1 font-medium leading-tight"
+             [ngClass]="couponError() ? 'text-red-500' : 'text-emerald-600'">
+            {{ couponMessage() }}
+          </p>
+        </div>
+ 
         <div class="divider"></div>
-
+ 
         <!-- Prices -->
         <div class="space-y-2.5 text-sm">
           <div class="flex justify-between text-ink-500 font-light">
             <span>Subtotal</span>
             <span class="font-semibold text-ink-900">$ {{ cartService.totalPrice() | number:'1.2-2' }}</span>
+          </div>
+          <div *ngIf="discount() > 0" class="flex justify-between text-emerald-600 font-light animate-fadeIn">
+            <span>Descuento VIP ({{ discountPercent() }}%)</span>
+            <span class="font-semibold">- $ {{ discount() | number:'1.2-2' }}</span>
           </div>
           <div class="flex justify-between text-ink-500 font-light">
             <span>Envío</span>
@@ -351,7 +377,7 @@
           <div class="divider my-3"></div>
           <div class="flex justify-between text-base font-semibold text-ink-900">
             <span>Total</span>
-            <span>$ {{ cartService.totalPrice() | number:'1.2-2' }}</span>
+            <span>$ {{ (cartService.totalPrice() - discount()) | number:'1.2-2' }}</span>
           </div>
         </div>
 

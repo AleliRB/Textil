@@ -1,26 +1,29 @@
 import { Component, signal, ElementRef, ViewChild, AfterViewChecked, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { AIService, ChatMessage } from '../../services/ai.service';
 import { CartService } from '../../services/cart.service';
+import { AuthService } from '../../services/auth.service';
 import { Product } from '../../types';
-
+ 
 @Component({
   selector: 'app-ai-chatbot',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './ai-chatbot.component.html',
   styleUrl: './ai-chatbot.component.scss'
 })
 export class AIChatbotComponent implements AfterViewChecked {
   @ViewChild('messageContainer') private messageContainer!: ElementRef;
-
+ 
   isOpen = signal<boolean>(false);
   messageText = '';
-
+ 
   constructor(
     public aiService: AIService,
-    private cartService: CartService
+    private cartService: CartService,
+    public authService: AuthService
   ) {
     // Scroll to bottom automatically when messages array updates
     effect(() => {
@@ -28,6 +31,10 @@ export class AIChatbotComponent implements AfterViewChecked {
         setTimeout(() => this.scrollToBottom(), 50);
       }
     });
+  }
+ 
+  isLimitReached(): boolean {
+    return !this.authService.isAuthenticated() && this.aiService.guestMessageCount() >= 5;
   }
 
   ngAfterViewChecked(): void {

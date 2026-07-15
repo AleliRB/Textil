@@ -2,8 +2,9 @@ import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { OrderService } from '../../services/order.service';
+import { LoyaltyService } from '../../services/loyalty.service';
 import { Order } from '../../types';
-
+ 
 @Component({
   selector: 'app-order-confirmation',
   standalone: true,
@@ -13,17 +14,23 @@ import { Order } from '../../types';
 })
 export class OrderConfirmationComponent implements OnInit {
   order = signal<Order | null>(null);
-
+  notifications = signal<string[]>([]);
+ 
   constructor(
     private route: ActivatedRoute,
-    private orderService: OrderService
+    private orderService: OrderService,
+    public loyaltyService: LoyaltyService
   ) {}
-
+ 
   ngOnInit(): void {
     const orderNumber = this.route.snapshot.paramMap.get('orderNumber');
     if (orderNumber) {
       this.fetchOrder(orderNumber);
     }
+    
+    // Read and clear VIP notifications
+    this.notifications.set(this.loyaltyService.pendingNotifications());
+    this.loyaltyService.clearPendingNotifications();
   }
 
   fetchOrder(orderNum: string): void {

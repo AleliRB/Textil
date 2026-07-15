@@ -5,7 +5,30 @@
       <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
     </svg>
   </div>
-
+ 
+  <!-- Newly Unlocked Achievements / Rewards -->
+  <div *ngIf="notifications().length > 0"
+       class="bg-emerald-50/50 border border-emerald-200 rounded-editorial p-5 max-w-md mx-auto shadow-card space-y-3 animate-fadeIn text-left">
+    <div class="flex items-center space-x-2 text-emerald-700">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 animate-bounce">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.546 1.16 3.738.321 4.138-1.577.398-1.897-1.127-3.702-3.023-3.702H12m0 0H8.25m4-6.182h-1.5a3 3 0 00-3 3v2.818M15 12a3 3 0 01-3 3h-1.5m3-3H12" />
+      </svg>
+      <h3 class="font-serif text-sm font-semibold tracking-wide">¡Recompensas VIP Desbloqueadas!</h3>
+    </div>
+    <ul class="space-y-2 text-xs text-emerald-800">
+      <li *ngFor="let notification of notifications()" class="flex items-start space-x-1.5">
+        <span class="text-emerald-500 shrink-0">✔</span>
+        <span class="leading-relaxed font-light">{{ notification }}</span>
+      </li>
+    </ul>
+    <div class="pt-2 text-right">
+      <a routerLink="/loyalty"
+         class="inline-block text-[10px] font-sans font-medium uppercase tracking-wider text-emerald-700 hover:text-emerald-950 underline transition-colors">
+        Ver mi Club VIP y Cupones →
+      </a>
+    </div>
+  </div>
+ 
   <div class="space-y-3">
     <span class="label-editorial text-accent-500 block">¡Pedido Exitoso!</span>
     <h1 class="font-serif text-3xl sm:text-headline font-light text-ink-900">Gracias por tu Compra</h1>

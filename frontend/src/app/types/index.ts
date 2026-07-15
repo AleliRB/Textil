@@ -10,6 +10,13 @@ export interface User {
   role: string;
   phone?: string;
   address?: string;
+  lastName?: string;
+  city?: string;
+  country?: string;
+  postalCode?: string;
+  twoFactorEnabled?: boolean;
+  points?: number;
+  level?: string;
   blocked?: boolean;
   createdAt?: string;
 }
@@ -139,4 +146,69 @@ export interface PasswordResetRequestDto {
 export interface PasswordResetConfirmDto {
   token: string;
   newPassword?: string;
+}
+ 
+export interface UserBadge {
+  id: number;
+  name: string;
+  description: string;
+  icon: string;
+  earnedAt: string;
+}
+ 
+export interface PointsHistory {
+  id: number;
+  points: number;
+  description: string;
+  createdAt: string;
+}
+ 
+export interface UserReward {
+  id: number;
+  code: string;
+  discountPercentage: number;
+  description: string;
+  used: boolean;
+  createdAt: string;
+  expiryDate?: string;
+}
+ 
+export interface LoyaltyStatus {
+  points: number;
+  level: string;
+  nextLevelName: string;
+  nextLevelPoints: number;
+  progressPercentage: number;
+  pointsToNextLevel: number;
+  badges: UserBadge[];
+  activeCoupons: UserReward[];
+}
+ 
+export interface CheckoutResponse {
+  order: Order;
+  notifications: string[];
+}
+ 
+export interface Address {
+  id?: number;
+  receiverName: string;
+  phone: string;
+  country: string;
+  region: string;
+  province: string;
+  district: string;
+  exactAddress: string;
+  reference?: string;
+  postalCode?: string;
+  addressType: string;
+  isDefault: boolean;
+}
+ 
+export interface Notification {
+  id: number;
+  title: string;
+  message: string;
+  type: string;
+  read: boolean;
+  createdAt: string;
 }

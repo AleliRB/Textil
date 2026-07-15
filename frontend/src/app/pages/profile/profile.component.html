@@ -1,0 +1,834 @@
+<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 animate-fade-in">
+  
+  <div class="text-center mb-10">
+    <span class="label-editorial text-accent-500 mb-2 block">Área de Cliente</span>
+    <h1 class="font-serif text-3xl font-light text-ink-900">Mi Perfil</h1>
+    <div class="divider-accent mt-3"></div>
+  </div>
+ 
+  <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+    
+    <!-- LEFT PANEL: SIDEBAR MENU (YesStyle Inspired) -->
+    <div class="lg:col-span-1 bg-white rounded-editorial border border-surface-500/50 shadow-card p-5 space-y-6">
+      <div class="flex items-center space-x-3 pb-5 border-b border-surface-400/20">
+        <div class="h-12 w-12 rounded-full bg-accent-500 text-white flex items-center justify-center font-serif text-lg font-semibold uppercase tracking-wider">
+          {{ name() ? name().substring(0, 1) : 'U' }}
+        </div>
+        <div class="min-w-0 flex-1">
+          <h2 class="text-xs font-semibold text-ink-900 truncate capitalize">{{ name() }} {{ lastName() }}</h2>
+          <p class="text-[10px] text-ink-400 truncate">{{ email() }}</p>
+          <span *ngIf="loyaltyStatus()?.level" class="inline-block text-[8px] font-bold text-accent-500 uppercase tracking-widest mt-1">
+            Socio {{ loyaltyStatus()?.level }}
+          </span>
+        </div>
+      </div>
+ 
+      <nav class="space-y-1">
+        <button (click)="selectedTab.set('personal-info')"
+                [ngClass]="selectedTab() === 'personal-info' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>👤</span>
+          <span>Información Personal</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('security')"
+                [ngClass]="selectedTab() === 'security' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>🔒</span>
+          <span>Seguridad de la Cuenta</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('orders')"
+                [ngClass]="selectedTab() === 'orders' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>🛍️</span>
+          <span>Mis Pedidos</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('coupons')"
+                [ngClass]="selectedTab() === 'coupons' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>🎫</span>
+          <span>Mis Cupones</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('points')"
+                [ngClass]="selectedTab() === 'points' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>💎</span>
+          <span>Mis Puntos y Premios</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('favorites')"
+                [ngClass]="selectedTab() === 'favorites' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>❤️</span>
+          <span>Favoritos</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('addresses')"
+                [ngClass]="selectedTab() === 'addresses' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>📍</span>
+          <span>Mis Direcciones</span>
+        </button>
+ 
+        <button (click)="selectedTab.set('notifications')"
+                [ngClass]="selectedTab() === 'notifications' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5 justify-between">
+          <div class="flex items-center space-x-3.5">
+            <span>🔔</span>
+            <span>Notificaciones</span>
+          </div>
+          <span *ngIf="notificationsList().length > 0" class="h-4 min-w-[16px] px-1 rounded-full bg-accent-500 text-white text-[8px] flex items-center justify-center font-bold">
+            {{ notificationsList().length }}
+          </span>
+        </button>
+ 
+        <button (click)="selectedTab.set('settings')"
+                [ngClass]="selectedTab() === 'settings' ? 'bg-ink-900 text-white' : 'text-ink-500 hover:bg-surface-200/20'"
+                class="w-full text-left py-2.5 px-3.5 rounded text-[11px] font-sans font-medium uppercase tracking-wider transition-all flex items-center space-x-3.5">
+          <span>⚙️</span>
+          <span>Configuración</span>
+        </button>
+      </nav>
+    </div>
+ 
+    <!-- RIGHT PANEL: ACTIVE CONTENT TAB -->
+    <div class="lg:col-span-3 bg-white rounded-editorial border border-surface-500/50 shadow-card p-6 sm:p-8 min-h-[500px]">
+      
+      <!-- LOADING SPINNER -->
+      <div *ngIf="isLoading()" class="flex h-full items-center justify-center py-24">
+        <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+      </div>
+ 
+      <div *ngIf="!isLoading()">
+        
+        <!-- TAB 1: INFORMACIÓN PERSONAL -->
+        <div *ngIf="selectedTab() === 'personal-info'" class="space-y-6">
+          <h3 class="font-serif text-lg font-medium text-ink-900 border-b border-surface-500/30 pb-3">Información Personal</h3>
+          
+          <form (submit)="savePersonalInfo(); $event.preventDefault();" class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Nombre</label>
+              <input [ngModel]="name()" (ngModelChange)="name.set($event)" name="name" type="text" class="input-editorial text-xs" required />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Apellidos</label>
+              <input [ngModel]="lastName()" (ngModelChange)="lastName.set($event)" name="lastName" type="text" class="input-editorial text-xs" required />
+            </div>
+            
+            <div class="space-y-1 sm:col-span-2">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Correo Electrónico</label>
+              <input [ngModel]="email()" (ngModelChange)="email.set($event)" name="email" type="email" class="input-editorial text-xs bg-surface-200/50 cursor-not-allowed" disabled />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Número de Celular</label>
+              <input [ngModel]="phone()" (ngModelChange)="phone.set($event)" name="phone" type="text" class="input-editorial text-xs" placeholder="Ej. +51 987654321" />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Código Postal</label>
+              <input [ngModel]="postalCode()" (ngModelChange)="postalCode.set($event)" name="postalCode" type="text" class="input-editorial text-xs" placeholder="Ej. 15074" />
+            </div>
+            
+            <div class="space-y-1 sm:col-span-2">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Dirección Principal</label>
+              <input [ngModel]="address()" (ngModelChange)="address.set($event)" name="address" type="text" class="input-editorial text-xs" placeholder="Calle, Avenida, Mza y Lote..." />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Ciudad</label>
+              <input [ngModel]="city()" (ngModelChange)="city.set($event)" name="city" type="text" class="input-editorial text-xs" placeholder="Ej. Lima" />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">País</label>
+              <input [ngModel]="country()" (ngModelChange)="country.set($event)" name="country" type="text" class="input-editorial text-xs" placeholder="Ej. Perú" />
+            </div>
+ 
+            <div class="sm:col-span-2 pt-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+              <button type="submit" class="btn-accent px-8 py-3.5 text-xs font-semibold rounded-full shadow-md w-full sm:w-auto">
+                Guardar Cambios
+              </button>
+              <span *ngIf="personalInfoMessage()" 
+                    [ngClass]="personalInfoError() ? 'text-red-600 bg-red-50 border-red-200' : 'text-emerald-700 bg-emerald-50 border-emerald-200'"
+                    class="text-[10px] px-3.5 py-2 border rounded-editorial animate-fadeIn w-full sm:w-auto text-center font-medium">
+                {{ personalInfoMessage() }}
+              </span>
+            </div>
+          </form>
+        </div>
+ 
+        <!-- TAB 2: SEGURIDAD DE LA CUENTA -->
+        <div *ngIf="selectedTab() === 'security'" class="space-y-6">
+          <h3 class="font-serif text-lg font-medium text-ink-900 border-b border-surface-500/30 pb-3">Seguridad de la Cuenta</h3>
+          
+          <div class="bg-surface-200/20 p-5 rounded-editorial border border-surface-500/30 flex justify-between items-center">
+            <div>
+              <h4 class="text-xs font-semibold text-ink-900">Autenticación en Dos Pasos (2FA)</h4>
+              <p class="text-[10px] text-ink-500 font-light mt-0.5 leading-relaxed">
+                Protege tu cuenta agregando una capa extra de seguridad mediante tokens temporales.
+              </p>
+            </div>
+            <button (click)="toggle2FA()" 
+                    [ngClass]="twoFactorEnabled() ? 'bg-emerald-600 text-white' : 'bg-surface-300 text-ink-800 hover:bg-surface-400'"
+                    class="px-4 py-2 rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors focus:outline-none">
+              {{ twoFactorEnabled() ? 'Activado' : 'Activar' }}
+            </button>
+          </div>
+ 
+          <div class="divider"></div>
+ 
+          <form (submit)="changePasswordSubmit(); $event.preventDefault();" class="space-y-4 max-w-md">
+            <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider">Cambiar Contraseña</h4>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Contraseña Actual</label>
+              <input [ngModel]="currentPassword()" (ngModelChange)="currentPassword.set($event)" name="currentPassword" type="password" class="input-editorial text-xs" required />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Nueva Contraseña</label>
+              <input [ngModel]="newPassword()" (ngModelChange)="newPassword.set($event)" name="newPassword" type="password" class="input-editorial text-xs" required />
+            </div>
+            
+            <div class="space-y-1">
+              <label class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-500">Confirmar Nueva Contraseña</label>
+              <input [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)" name="confirmPassword" type="password" class="input-editorial text-xs" required />
+            </div>
+            
+            <div class="pt-2 flex flex-col space-y-3">
+              <button type="submit" class="btn-accent py-3.5 text-xs font-semibold rounded-full shadow-md w-full">
+                Cambiar Contraseña
+              </button>
+              <p *ngIf="securityMessage()" 
+                 [ngClass]="securityError() ? 'text-red-600' : 'text-emerald-700'"
+                 class="text-[10px] font-medium leading-tight text-center">
+                {{ securityMessage() }}
+              </p>
+            </div>
+          </form>
+        </div>
+ 
+        <!-- TAB 3: MIS PEDIDOS (HISTORIAL Y SEGUIMIENTO) -->
+        <div *ngIf="selectedTab() === 'orders'" class="space-y-6">
+          <div class="flex justify-between items-center border-b border-surface-500/30 pb-3">
+            <h3 class="font-serif text-lg font-medium text-ink-900">Historial de Pedidos</h3>
+            <button *ngIf="trackingOrder()" (click)="closeOrderDetails()" 
+                    class="text-[10px] font-sans font-medium uppercase tracking-wider text-ink-500 hover:text-ink-900 transition-colors">
+              ← Volver a la Lista
+            </button>
+          </div>
+ 
+          <!-- LIST VIEW -->
+          <div *ngIf="!trackingOrder()">
+            <div *ngIf="ordersList().length === 0" class="py-12 text-center text-xs text-ink-400 font-light italic">
+              No tienes ningún pedido registrado en la tienda.
+            </div>
+ 
+            <div *ngIf="ordersList().length > 0" class="space-y-4">
+              <div *ngFor="let order of ordersList()" 
+                   class="bg-white rounded-editorial border border-surface-500/40 p-5 hover:shadow-soft transition-all flex flex-col sm:flex-row justify-between gap-4">
+                
+                <div class="space-y-2 text-xs">
+                  <div class="flex items-center space-x-2">
+                    <span class="font-bold text-ink-900 text-sm">{{ order.orderNumber }}</span>
+                    <span [ngClass]="{
+                      'bg-emerald-50 text-emerald-600 border border-emerald-100': order.status === 'PAID',
+                      'bg-indigo-50 text-indigo-600 border border-indigo-100': order.status === 'SHIPPED',
+                      'bg-amber-50 text-amber-600 border border-amber-100': order.status === 'PENDING',
+                      'bg-red-50 text-red-600 border border-red-100': order.status === 'CANCELLED'
+                    }" class="text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">
+                      {{ order.status }}
+                    </span>
+                  </div>
+                  <p class="text-ink-400 font-light font-mono">Realizado el {{ order.createdAt | date:'mediumDate' }}</p>
+                  <p class="text-ink-500 font-light truncate max-w-[250px]" [title]="order.shippingAddress">
+                    Dirección: {{ order.shippingAddress }}
+                  </p>
+                </div>
+ 
+                <div class="flex flex-col justify-between items-end gap-3 text-right">
+                  <span class="text-sm font-semibold text-ink-900 font-serif">{{ formatPrice(order.totalAmount) }}</span>
+                  <div class="flex space-x-2">
+                    <button (click)="viewOrderDetails(order)" class="px-3 py-1.5 bg-surface-200 hover:bg-surface-300 text-ink-900 rounded text-[9px] font-sans font-medium uppercase tracking-wider transition-colors">
+                      Ver Detalles / Track
+                    </button>
+                    <button (click)="rebuyOrder(order)" class="px-3 py-1.5 bg-ink-900 hover:bg-ink-800 text-white rounded text-[9px] font-sans font-medium uppercase tracking-wider transition-colors">
+                      Volver a Comprar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- TRACKING / DETAILS DETAIL VIEW -->
+          <div *ngIf="trackingOrder()" class="space-y-8 animate-fadeIn">
+            
+            <!-- Sleek Tracking Progress Line (YesStyle inspired) -->
+            <div class="bg-surface-200/20 border border-surface-500/30 rounded-editorial p-6 space-y-5">
+              <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider text-center">Seguimiento de Envío</h4>
+              
+              <div class="relative py-4">
+                <!-- Line background -->
+                <div class="absolute top-1/2 left-0 right-0 h-1 bg-surface-300 -translate-y-1/2 z-0 rounded-full"></div>
+                <!-- Line active -->
+                <div class="absolute top-1/2 left-0 h-1 bg-accent-500 -translate-y-1/2 z-0 rounded-full transition-all duration-700"
+                     [style.width.%]="(getOrderProgressStep(trackingOrder().status) - 1) * 25"></div>
+ 
+                <!-- Progress steps -->
+                <div class="relative z-10 flex justify-between">
+                  <div class="flex flex-col items-center">
+                    <div [ngClass]="getOrderProgressStep(trackingOrder().status) >= 1 ? 'bg-accent-500 text-white border-accent-600' : 'bg-white text-ink-400 border-surface-400'"
+                         class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-xs font-bold font-mono">1</div>
+                    <span class="text-[9px] font-semibold text-ink-700 mt-2 text-center">Pedido<br>Realizado</span>
+                  </div>
+ 
+                  <div class="flex flex-col items-center">
+                    <div [ngClass]="getOrderProgressStep(trackingOrder().status) >= 2 ? 'bg-accent-500 text-white border-accent-600' : 'bg-white text-ink-400 border-surface-400'"
+                         class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-xs font-bold font-mono">2</div>
+                    <span class="text-[9px] font-semibold text-ink-700 mt-2 text-center">Pago<br>Confirmado</span>
+                  </div>
+ 
+                  <div class="flex flex-col items-center">
+                    <div [ngClass]="getOrderProgressStep(trackingOrder().status) >= 3 ? 'bg-accent-500 text-white border-accent-600' : 'bg-white text-ink-400 border-surface-400'"
+                         class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-xs font-bold font-mono">3</div>
+                    <span class="text-[9px] font-semibold text-ink-700 mt-2 text-center">Preparando<br>Pedido</span>
+                  </div>
+ 
+                  <div class="flex flex-col items-center">
+                    <div [ngClass]="getOrderProgressStep(trackingOrder().status) >= 4 ? 'bg-accent-500 text-white border-accent-600' : 'bg-white text-ink-400 border-surface-400'"
+                         class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-xs font-bold font-mono">4</div>
+                    <span class="text-[9px] font-semibold text-ink-700 mt-2 text-center">Enviado</span>
+                  </div>
+ 
+                  <div class="flex flex-col items-center">
+                    <div [ngClass]="getOrderProgressStep(trackingOrder().status) >= 5 ? 'bg-accent-500 text-white border-accent-600' : 'bg-white text-ink-400 border-surface-400'"
+                         class="h-8 w-8 rounded-full border-2 flex items-center justify-center text-xs font-bold font-mono">5</div>
+                    <span class="text-[9px] font-semibold text-ink-700 mt-2 text-center">Entregado</span>
+                  </div>
+                </div>
+              </div>
+ 
+              <div *ngIf="trackingOrder().trackingNumber" class="text-center pt-2 border-t border-surface-400/20">
+                <span class="text-[10px] text-ink-400 font-light block">Número de Seguimiento</span>
+                <span class="text-xs font-bold text-accent-500 font-mono tracking-widest mt-0.5 block">{{ trackingOrder().trackingNumber }}</span>
+              </div>
+            </div>
+ 
+            <!-- Order Details list -->
+            <div class="bg-white rounded-editorial border border-surface-500/50 p-6 space-y-4">
+              <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider">Detalles de Facturación</h4>
+              
+              <div class="divide-y divide-surface-400/20 text-xs">
+                <div *ngFor="let item of trackingOrder().orderItems" class="py-3 flex justify-between items-center">
+                  <div class="flex items-center space-x-3.5">
+                    <div class="h-10 w-10 bg-surface-200 rounded border border-surface-500 flex items-center justify-center shrink-0">
+                      <span class="text-sm">🧥</span>
+                    </div>
+                    <div>
+                      <h5 class="font-semibold text-ink-900 capitalize">{{ item.product.name }}</h5>
+                      <span class="text-[9px] text-ink-400 font-mono">SKU: #{{ item.product.id }}</span>
+                    </div>
+                  </div>
+                  <span class="font-light text-ink-700">
+                    {{ item.quantity }} x {{ formatPrice(item.price) }}
+                  </span>
+                </div>
+              </div>
+ 
+              <div class="divider my-2"></div>
+ 
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between">
+                  <span class="text-ink-400">Dirección de Despacho:</span>
+                  <span class="font-semibold text-ink-900 text-right truncate max-w-[300px]" [title]="trackingOrder().shippingAddress">
+                    {{ trackingOrder().shippingAddress }}
+                  </span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-ink-400">Total Facturado:</span>
+                  <span class="font-bold text-ink-900 text-sm font-serif">{{ formatPrice(trackingOrder().totalAmount) }}</span>
+                </div>
+              </div>
+ 
+              <div class="pt-4 flex justify-end space-x-3">
+                <button (click)="downloadReceipt(trackingOrder())" class="px-4 py-2 bg-surface-200 hover:bg-surface-300 text-ink-900 rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors flex items-center space-x-2">
+                  <span>📥</span>
+                  <span>Descargar Comprobante</span>
+                </button>
+                <button (click)="rebuyOrder(trackingOrder())" class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors flex items-center space-x-2">
+                  <span>🛍️</span>
+                  <span>Volver a Comprar</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- TAB 4: MIS CUPONES -->
+        <div *ngIf="selectedTab() === 'coupons'" class="space-y-6">
+          <h3 class="font-serif text-lg font-medium text-ink-900 border-b border-surface-500/30 pb-3">Mis Cupones</h3>
+          
+          <!-- Coupon Tabs selection -->
+          <div class="flex border-b border-surface-400/20">
+            <button (click)="couponTab.set('available')" 
+                    [class.border-b-2]="couponTab() === 'available'"
+                    class="py-2.5 px-6 text-[10px] font-sans font-semibold uppercase tracking-wider text-ink-700 hover:text-ink-950 border-ink-900 focus:outline-none transition-colors">
+              Disponibles
+            </button>
+            <button (click)="couponTab.set('used')" 
+                    [class.border-b-2]="couponTab() === 'used'"
+                    class="py-2.5 px-6 text-[10px] font-sans font-semibold uppercase tracking-wider text-ink-700 hover:text-ink-950 border-ink-900 focus:outline-none transition-colors">
+              Utilizados
+            </button>
+            <button (click)="couponTab.set('expired')" 
+                    [class.border-b-2]="couponTab() === 'expired'"
+                    class="py-2.5 px-6 text-[10px] font-sans font-semibold uppercase tracking-wider text-ink-700 hover:text-ink-950 border-ink-900 focus:outline-none transition-colors">
+              Vencidos
+            </button>
+          </div>
+ 
+          <div *ngIf="getFilteredCoupons().length === 0" class="py-12 text-center text-xs text-ink-400 font-light italic">
+            No tienes cupones en esta categoría.
+          </div>
+ 
+          <div *ngIf="getFilteredCoupons().length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-3">
+            <div *ngFor="let coupon of getFilteredCoupons()" 
+                 [ngClass]="{
+                   'border-accent-300 bg-accent-50/10': couponTab() === 'available',
+                   'border-surface-400/50 bg-surface-200/20 opacity-60': couponTab() !== 'available'
+                 }"
+                 class="p-4 border border-dashed rounded-editorial relative flex flex-col justify-between gap-3 transition-shadow hover:shadow-soft">
+              
+              <div>
+                <div class="flex justify-between items-start">
+                  <span [ngClass]="couponTab() === 'available' ? 'text-accent-600' : 'text-ink-400'"
+                        class="text-lg font-serif font-semibold">{{ coupon.discountPercentage | number:'1.0-0' }}% OFF</span>
+                  <span [ngClass]="{
+                    'bg-emerald-50 text-emerald-600': couponTab() === 'available',
+                    'bg-zinc-100 text-zinc-600': couponTab() === 'used',
+                    'bg-red-50 text-red-500': couponTab() === 'expired'
+                  }" class="text-[8px] font-bold px-1.5 py-0.5 rounded uppercase tracking-wider">
+                    {{ couponTab() === 'available' ? 'Válido' : (couponTab() === 'used' ? 'Usado' : 'Vencido') }}
+                  </span>
+                </div>
+                <h4 class="text-xs font-semibold text-ink-900 mt-2 truncate">{{ coupon.description }}</h4>
+                <p class="text-[9px] text-ink-400 mt-1 leading-normal font-light">
+                  Condición de uso: Descuento aplicable al total bruto de la compra en el checkout. No acumulable.
+                </p>
+                <span class="text-[8px] text-ink-400 block mt-2 font-mono" *ngIf="coupon.expiryDate">
+                  Límite: {{ coupon.expiryDate | date:'mediumDate' }}
+                </span>
+              </div>
+ 
+              <div class="flex items-center space-x-2 mt-1" *ngIf="couponTab() === 'available'">
+                <span class="flex-1 bg-white border border-surface-600 px-3 py-1.5 rounded text-xs font-mono font-semibold tracking-wider text-ink-800 text-center select-all">
+                  {{ coupon.code }}
+                </span>
+                <button (click)="copyCoupon(coupon.code)" 
+                        class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded text-[9px] font-sans font-medium uppercase tracking-wider transition-colors min-w-[70px] active:scale-95 focus:outline-none">
+                  {{ copiedCouponCode() === coupon.code ? 'Copiado' : 'Copiar' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- TAB 5: MIS PUNTOS Y LOGROS -->
+        <div *ngIf="selectedTab() === 'points'" class="space-y-8">
+          <h3 class="font-serif text-lg font-medium text-ink-900 border-b border-surface-500/30 pb-3">Mis Puntos y Recompensas</h3>
+          
+          <div *ngIf="loyaltyStatus()" class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+            <!-- Points VIP Card -->
+            <div class="bg-gradient-to-br from-slate-800 to-slate-950 text-white rounded-editorial p-6 shadow-card flex flex-col justify-between h-40">
+              <div>
+                <span class="text-[9px] font-sans uppercase tracking-[0.15em] text-slate-300 block">Socio Elite</span>
+                <h4 class="font-serif text-xl tracking-wide mt-1">{{ loyaltyStatus().level }}</h4>
+              </div>
+              <div class="text-right">
+                <span class="text-[9px] text-slate-400 block uppercase tracking-wider">Saldo de Puntos</span>
+                <span class="text-2xl font-serif tracking-wide block mt-0.5">
+                  {{ loyaltyStatus().points }} <span class="text-xs font-sans text-slate-300">pts</span>
+                </span>
+              </div>
+            </div>
+ 
+            <!-- Next reward / level description -->
+            <div class="sm:col-span-2 bg-white rounded-editorial p-5 border border-surface-500/50 shadow-card flex flex-col justify-between">
+              <div class="space-y-3">
+                <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider">Progreso de Categoría VIP</h4>
+                <div class="flex justify-between items-center text-[10px] text-ink-500 font-light">
+                  <span *ngIf="loyaltyStatus().pointsToNextLevel > 0">
+                    Faltan <strong>{{ loyaltyStatus().pointsToNextLevel }} pts</strong> para ascender a <strong>{{ loyaltyStatus().nextLevelName }}</strong>
+                  </span>
+                  <span *ngIf="loyaltyStatus().pointsToNextLevel === 0">¡Felicidades! Rango elite máximo alcanzado.</span>
+                  <span class="font-bold text-ink-900 text-xs">{{ loyaltyStatus().progressPercentage }}%</span>
+                </div>
+                <!-- Progress bar -->
+                <div class="h-2 w-full bg-surface-300 rounded-full overflow-hidden">
+                  <div class="h-full bg-accent-500 transition-all duration-700" [style.width.%]="loyaltyStatus().progressPercentage"></div>
+                </div>
+              </div>
+ 
+              <div class="text-[9px] font-light text-ink-400 pt-2 border-t border-surface-400/20">
+                Beneficios del Nivel Actual:
+                <strong class="font-semibold text-ink-800" *ngIf="loyaltyStatus().level === 'Bronce'"> Acumulación de puntos estándar.</strong>
+                <strong class="font-semibold text-accent-500" *ngIf="loyaltyStatus().level === 'Plata'"> 5% de descuento automático en checkout.</strong>
+                <strong class="font-semibold text-accent-500" *ngIf="loyaltyStatus().level === 'Oro'"> 10% de descuento automático en checkout.</strong>
+                <strong class="font-semibold text-accent-500" *ngIf="loyaltyStatus().level === 'Platino'"> 15% de descuento automático en checkout + Empaque Premium.</strong>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Badges Achievements Cabinet -->
+          <div class="space-y-4">
+            <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider">Mis Insignias de Honor</h4>
+            
+            <div *ngIf="loyaltyStatus()?.badges?.length === 0" class="py-6 text-center text-xs text-ink-400 font-light italic">
+              Aún no has desbloqueado insignias. Realiza compras en la tienda para coleccionarlas.
+            </div>
+ 
+            <div *ngIf="loyaltyStatus()?.badges?.length > 0" class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div *ngFor="let badge of loyaltyStatus().badges" 
+                   class="flex items-center space-x-3 p-3.5 border border-surface-500 rounded-editorial hover:shadow-soft transition-all">
+                <span class="text-3xl shrink-0">{{ getBadgeIcon(badge.icon) }}</span>
+                <div class="min-w-0 flex-1">
+                  <h5 class="text-xs font-semibold text-ink-900 truncate">{{ badge.name }}</h5>
+                  <p class="text-[9px] text-ink-400 font-light leading-snug mt-0.5">{{ badge.description }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+ 
+          <!-- Points History -->
+          <div class="space-y-4">
+            <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider">Historial de Movimientos</h4>
+            
+            <div *ngIf="pointsHistory().length === 0" class="py-6 text-center text-xs text-ink-400 font-light italic">
+              No hay movimientos de puntos.
+            </div>
+ 
+            <div *ngIf="pointsHistory().length > 0" class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-surface-500/50 text-[10px] font-bold text-ink-400 uppercase tracking-wider">
+                    <th class="pb-2 font-medium">Descripción</th>
+                    <th class="pb-2 font-medium">Fecha</th>
+                    <th class="pb-2 text-right font-medium">Puntos</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-surface-400/20 font-light text-ink-700">
+                  <tr *ngFor="let item of pointsHistory()" class="hover:bg-surface-200/20 transition-colors">
+                    <td class="py-2.5">{{ item.description }}</td>
+                    <td class="py-2.5 text-ink-400">{{ item.createdAt | date:'mediumDate' }}</td>
+                    <td class="py-2.5 text-right font-semibold"
+                        [ngClass]="item.points >= 0 ? 'text-emerald-600' : 'text-red-500'">
+                      {{ item.points >= 0 ? '+' : '' }}{{ item.points }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- TAB 6: LISTA DE FAVORITOS -->
+        <div *ngIf="selectedTab() === 'favorites'" class="space-y-6">
+          <h3 class="font-serif text-lg font-medium text-ink-900 border-b border-surface-500/30 pb-3">Favoritos (Wishlist)</h3>
+          
+          <div *ngIf="wishlistService.wishlistSignal().length === 0" class="py-12 text-center text-xs text-ink-400 font-light italic">
+            Tu lista de favoritos está vacía en este momento.
+          </div>
+ 
+          <div *ngIf="wishlistService.wishlistSignal().length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div *ngFor="let item of wishlistService.wishlistSignal()" 
+                 class="bg-white rounded-editorial border border-surface-500/40 p-4.5 flex items-center justify-between gap-4 transition-all hover:shadow-soft">
+              
+              <div class="flex items-center space-x-3.5 min-w-0">
+                <div class="h-14 w-14 rounded bg-surface-200 flex items-center justify-center shrink-0 border border-surface-500 overflow-hidden">
+                  <span class="text-xl">👕</span>
+                </div>
+                <div class="min-w-0">
+                  <h4 class="text-xs font-semibold text-ink-900 truncate capitalize">{{ item.product.name }}</h4>
+                  <span class="text-xs font-serif font-bold text-accent-500 block mt-0.5">{{ formatPrice(item.product.price) }}</span>
+                </div>
+              </div>
+ 
+              <div class="flex flex-col space-y-2 text-right shrink-0">
+                <button (click)="cartService.addItem(item.product, 1)" 
+                        class="px-3.5 py-1.5 bg-ink-900 hover:bg-ink-800 text-white rounded text-[9px] font-sans font-medium uppercase tracking-wider transition-colors active:scale-95 focus:outline-none">
+                  Comprar
+                </button>
+                <button (click)="wishlistService.toggleFavorite(item.product)" 
+                        class="text-[9px] font-sans font-medium uppercase tracking-wider text-red-500 hover:text-red-700 underline focus:outline-none">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- TAB 7: MIS DIRECCIONES -->
+        <div *ngIf="selectedTab() === 'addresses'" class="space-y-6">
+          <div class="flex justify-between items-center border-b border-surface-500/30 pb-3">
+            <h3 class="font-serif text-lg font-medium text-ink-900">Direcciones de Envío</h3>
+            <button (click)="openAddAddressModal()" class="px-4 py-2 bg-ink-900 hover:bg-ink-800 text-white rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors flex items-center space-x-1.5 focus:outline-none">
+              <span>➕</span>
+              <span>Nueva Dirección</span>
+            </button>
+          </div>
+ 
+          <div *ngIf="addressesList().length === 0" class="py-12 text-center text-xs text-ink-400 font-light italic">
+            No tienes direcciones adicionales guardadas en tu cuenta.
+          </div>
+ 
+          <div *ngIf="addressesList().length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div *ngFor="let addr of addressesList()" 
+                 [class.border-accent-400]="addr.isDefault"
+                 class="bg-white rounded-editorial border border-surface-500/40 p-5 flex flex-col justify-between gap-4 transition-all hover:shadow-soft">
+              
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between items-start">
+                  <span class="text-[9px] font-bold text-ink-900 uppercase bg-surface-200 px-2 py-0.5 rounded font-mono">{{ addr.addressType }}</span>
+                  <span *ngIf="addr.isDefault" class="text-[8px] font-bold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100 uppercase font-sans">
+                    Predeterminada
+                  </span>
+                </div>
+                
+                <div class="space-y-0.5">
+                  <strong class="font-semibold text-ink-900 block capitalize">{{ addr.receiverName }}</strong>
+                  <span class="text-ink-500 font-light block">📞 Tel: {{ addr.phone }}</span>
+                  <span class="text-ink-600 font-light block leading-relaxed">{{ addr.exactAddress }}</span>
+                  <span class="text-ink-400 block font-light" *ngIf="addr.reference">Ref: {{ addr.reference }}</span>
+                  <span class="text-ink-500 block font-light capitalize">{{ addr.district }}, {{ addr.province }} - {{ addr.region }}, {{ addr.country }}</span>
+                </div>
+              </div>
+ 
+              <div class="flex justify-between items-center pt-3 border-t border-surface-400/20">
+                <button *ngIf="!addr.isDefault" (click)="setDefaultAddress(addr.id!)" 
+                        class="text-[9px] font-sans font-medium uppercase tracking-wider text-accent-500 hover:text-accent-600 underline focus:outline-none">
+                  Fijar Defectos
+                </button>
+                <div class="flex space-x-3 ml-auto">
+                  <button (click)="openEditAddressModal(addr)" class="text-[9px] font-sans font-medium uppercase tracking-wider text-ink-500 hover:text-ink-800 underline focus:outline-none">
+                    Editar
+                  </button>
+                  <button (click)="deleteAddress(addr.id!)" class="text-[9px] font-sans font-medium uppercase tracking-wider text-red-500 hover:text-red-700 underline focus:outline-none">
+                    Borrar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- TAB 8: CENTRO DE NOTIFICACIONES -->
+        <div *ngIf="selectedTab() === 'notifications'" class="space-y-6">
+          <div class="flex justify-between items-center border-b border-surface-500/30 pb-3">
+            <h3 class="font-serif text-lg font-medium text-ink-900">Notificaciones</h3>
+            <button *ngIf="notificationsList().length > 0" (click)="markAllNotifRead()" 
+                    class="text-[10px] font-sans font-medium uppercase tracking-wider text-ink-500 hover:text-ink-900 transition-colors focus:outline-none">
+              Marcar todo leído
+            </button>
+          </div>
+ 
+          <div *ngIf="notificationsList().length === 0" class="py-12 text-center text-xs text-ink-400 font-light italic">
+            No tienes alertas en tu bandeja de notificaciones.
+          </div>
+ 
+          <div *ngIf="notificationsList().length > 0" class="divide-y divide-surface-400/20">
+            <div *ngFor="let item of notificationsList()" 
+                 [ngClass]="{'bg-accent-50/5': !item.read}"
+                 class="py-4.5 flex items-start gap-4 transition-all hover:bg-surface-200/10">
+              
+              <span class="text-2xl shrink-0 mt-1">
+                {{ item.type === 'COUPON' ? '🎫' : (item.type === 'ORDER' ? '📦' : (item.type === 'PROMO' ? '🔥' : '✨')) }}
+              </span>
+ 
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center space-x-2">
+                  <h4 class="text-xs font-semibold text-ink-900 capitalize">{{ item.title }}</h4>
+                  <span *ngIf="!item.read" class="h-2 w-2 rounded-full bg-accent-500 animate-pulse shrink-0"></span>
+                </div>
+                <p class="text-[11px] text-ink-500 leading-relaxed font-light">{{ item.message }}</p>
+                <span class="text-[8px] text-ink-400 block font-mono font-light pt-1">{{ item.createdAt | date:'short' }}</span>
+              </div>
+ 
+              <div class="flex space-x-3 shrink-0 self-center">
+                <button *ngIf="!item.read" (click)="markNotifRead(item.id)" 
+                        class="text-[9px] font-sans font-medium uppercase tracking-wider text-accent-500 hover:text-accent-600 underline focus:outline-none">
+                  Marcar Leído
+                </button>
+                <button (click)="deleteNotif(item.id)" 
+                        class="text-[9px] font-sans font-medium uppercase tracking-wider text-red-500 hover:text-red-700 underline focus:outline-none">
+                  Borrar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- TAB 9: CONFIGURACIÓN -->
+        <div *ngIf="selectedTab() === 'settings'" class="space-y-8">
+          <h3 class="font-serif text-lg font-medium text-ink-900 border-b border-surface-500/30 pb-3">Configuraciones de la Aplicación</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <!-- Language Select -->
+            <div class="bg-white rounded-editorial border border-surface-500/50 p-5 space-y-3 shadow-soft">
+              <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider flex items-center space-x-2">
+                <span>🌐</span>
+                <span>Cambiar Idioma</span>
+              </h4>
+              <p class="text-[10px] text-ink-400 font-light">Configura tu idioma de preferencia en la interfaz de la tienda.</p>
+              
+              <div class="flex space-x-2 pt-2">
+                <button (click)="changeLanguage('es')" 
+                        [class.bg-ink-900]="selectedLanguage() === 'es'"
+                        [class.text-white]="selectedLanguage() === 'es'"
+                        class="flex-1 py-2 border rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-all focus:outline-none">
+                  Español
+                </button>
+                <button (click)="changeLanguage('en')" 
+                        [class.bg-ink-900]="selectedLanguage() === 'en'"
+                        [class.text-white]="selectedLanguage() === 'en'"
+                        class="flex-1 py-2 border rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-all focus:outline-none">
+                  English
+                </button>
+              </div>
+            </div>
+ 
+            <!-- Currency Select -->
+            <div class="bg-white rounded-editorial border border-surface-500/50 p-5 space-y-3 shadow-soft">
+              <h4 class="text-xs font-semibold text-ink-900 uppercase tracking-wider flex items-center space-x-2">
+                <span>💵</span>
+                <span>Elegir Moneda</span>
+              </h4>
+              <p class="text-[10px] text-ink-400 font-light">Convierte los precios de la tienda a tu divisa local habitual.</p>
+              
+              <div class="flex space-x-2 pt-2">
+                <button (click)="changeCurrency('USD')" 
+                        [class.bg-ink-900]="selectedCurrency() === 'USD'"
+                        [class.text-white]="selectedCurrency() === 'USD'"
+                        class="flex-1 py-2 border rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-all focus:outline-none">
+                  USD ($)
+                </button>
+                <button (click)="changeCurrency('PEN')" 
+                        [class.bg-ink-900]="selectedCurrency() === 'PEN'"
+                        [class.text-white]="selectedCurrency() === 'PEN'"
+                        class="flex-1 py-2 border rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-all focus:outline-none">
+                  PEN (S/.)
+                </button>
+              </div>
+            </div>
+          </div>
+ 
+          <div class="divider"></div>
+ 
+          <!-- Danger Zone -->
+          <div class="bg-red-50/50 border border-red-200 rounded-editorial p-6 space-y-4">
+            <h4 class="text-xs font-semibold text-red-600 uppercase tracking-wider flex items-center space-x-2">
+              <span>⚠️</span>
+              <span>Zona de Peligro</span>
+            </h4>
+            <p class="text-[11px] text-red-600/80 font-light leading-relaxed">
+              Al eliminar tu cuenta, todos tus registros de compras, puntos acumulados de fidelización, cupones VIP y medallas se perderán de manera permanente y no se podrán recuperar.
+            </p>
+            <button (click)="deleteUserAccount()" class="px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors focus:outline-none">
+              Eliminar Mi Cuenta permanentemente
+            </button>
+          </div>
+        </div>
+ 
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<!-- MODAL DE DIRECCIONES (CREACIÓN / EDICIÓN) -->
+<div *ngIf="showAddressModal()" class="fixed inset-0 bg-ink-900/60 flex items-center justify-center p-4 z-50 animate-fadeIn">
+  <div class="bg-white rounded-editorial border border-surface-500 shadow-elevated max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+    <div class="flex justify-between items-center border-b border-surface-400/20 pb-3">
+      <h3 class="font-serif text-lg font-medium text-ink-900">
+        {{ editingAddressId() ? 'Editar Dirección' : 'Nueva Dirección de Envío' }}
+      </h3>
+      <button (click)="closeAddressModal()" class="text-2xl text-ink-400 hover:text-ink-800 transition-colors focus:outline-none">
+        &times;
+      </button>
+    </div>
+ 
+    <form (submit)="saveAddress(); $event.preventDefault();" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+      <div class="space-y-1 sm:col-span-2">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Nombre del Destinatario</label>
+        <input [(ngModel)]="modalReceiverName" name="receiverName" type="text" class="input-editorial py-2" required placeholder="Nombre completo de quien recibe" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Teléfono de Contacto</label>
+        <input [(ngModel)]="modalPhone" name="phone" type="text" class="input-editorial py-2" required placeholder="Ej. +51 987654321" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">País</label>
+        <input [(ngModel)]="modalCountry" name="country" type="text" class="input-editorial py-2" required placeholder="Ej. Perú" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Región / Departamento</label>
+        <input [(ngModel)]="modalRegion" name="region" type="text" class="input-editorial py-2" required placeholder="Ej. Lima" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Provincia</label>
+        <input [(ngModel)]="modalProvince" name="province" type="text" class="input-editorial py-2" required placeholder="Ej. Lima" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Distrito</label>
+        <input [(ngModel)]="modalDistrict" name="district" type="text" class="input-editorial py-2" required placeholder="Ej. Miraflores" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Código Postal</label>
+        <input [(ngModel)]="modalPostalCode" name="postalCode" type="text" class="input-editorial py-2" placeholder="Ej. 15074" />
+      </div>
+ 
+      <div class="space-y-1 sm:col-span-2">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Dirección Exacta (Calle, Avenida, Mza, Lote, Dpto...)</label>
+        <textarea [(ngModel)]="modalExactAddress" name="exactAddress" class="input-editorial py-2 min-h-[60px]" required placeholder="Ej. Calle Alcanfores 456, Interior B"></textarea>
+      </div>
+ 
+      <div class="space-y-1 sm:col-span-2">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Referencia de Entrega</label>
+        <input [(ngModel)]="modalReference" name="reference" type="text" class="input-editorial py-2" placeholder="Ej. Frente al Parque Reducto" />
+      </div>
+ 
+      <div class="space-y-1">
+        <label class="text-[9px] font-sans font-bold uppercase tracking-wide text-ink-500">Tipo de Dirección</label>
+        <select [(ngModel)]="modalAddressType" name="addressType" class="input-editorial py-2 bg-white">
+          <option value="CASA">CASA</option>
+          <option value="DEPARTAMENTO">DEPARTAMENTO</option>
+          <option value="OFICINA">OFICINA</option>
+        </select>
+      </div>
+ 
+      <div class="flex items-center space-x-2 pt-5">
+        <input type="checkbox" [(ngModel)]="modalIsDefault" name="isDefault" id="isDefault" class="rounded border-surface-600 text-accent-500 focus:ring-accent-500 h-4 w-4" />
+        <label for="isDefault" class="text-[10px] font-sans font-semibold uppercase tracking-wide text-ink-700">Fijar como Predeterminada</label>
+      </div>
+ 
+      <div class="sm:col-span-2 pt-4 flex justify-end space-x-3 border-t border-surface-400/20">
+        <button type="button" (click)="closeAddressModal()" class="px-5 py-2.5 bg-surface-200 hover:bg-surface-300 text-ink-900 rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors">
+          Cancelar
+        </button>
+        <button type="submit" class="px-5 py-2.5 bg-ink-900 hover:bg-ink-800 text-white rounded text-[10px] font-sans font-medium uppercase tracking-wider transition-colors">
+          Guardar Dirección
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

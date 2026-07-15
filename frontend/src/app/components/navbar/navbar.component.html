@@ -14,7 +14,7 @@
       <div class="hidden md:flex items-center space-x-10">
         <a routerLink="/" class="nav-link">Colección</a>
         <a routerLink="/wishlist" class="nav-link">Favoritos</a>
-        <a routerLink="/order-history" class="nav-link">Pedidos</a>
+        <a *ngIf="authService.isAuthenticated()" routerLink="/profile" class="nav-link">Mi Perfil</a>
         <a *ngIf="authService.isAdmin()" routerLink="/admin" class="nav-link font-semibold">Admin</a>
       </div>
 
@@ -30,6 +30,18 @@
           <span *ngIf="wishlistService.wishlistSignal().length > 0"
                 class="absolute -top-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-accent-500 text-[9px] font-bold text-white">
             {{ wishlistService.wishlistSignal().length }}
+          </span>
+        </a>
+
+        <!-- Notification Bell Icon -->
+        <a *ngIf="authService.isAuthenticated()" routerLink="/profile" [queryParams]="{tab: 'notifications'}" class="relative group flex items-center justify-center" aria-label="Notifications">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+               class="w-[22px] h-[22px] text-ink-700 group-hover:text-accent-500 transition-colors duration-300">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75v-.7V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" />
+          </svg>
+          <span *ngIf="notificationService.unreadCount() > 0"
+                class="absolute -top-1.5 -right-2 flex h-4 w-4 items-center justify-center rounded-full bg-accent-500 text-[9px] font-bold text-white animate-pulse">
+            {{ notificationService.unreadCount() }}
           </span>
         </a>
 
@@ -85,7 +97,7 @@
     <div class="px-6 py-6 space-y-4">
       <a routerLink="/" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Colección</a>
       <a routerLink="/wishlist" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Favoritos</a>
-      <a routerLink="/order-history" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Pedidos</a>
+      <a *ngIf="authService.isAuthenticated()" routerLink="/profile" (click)="closeMenu()" class="block text-sm font-medium tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Mi Perfil</a>
       <a *ngIf="authService.isAdmin()" routerLink="/admin" (click)="closeMenu()" class="block text-sm font-semibold tracking-editorial uppercase text-ink-700 hover:text-accent-500 transition-colors py-2">Admin</a>
       <div class="divider my-4"></div>
       <ng-container *ngIf="authService.isAuthenticated(); else guestMobile">

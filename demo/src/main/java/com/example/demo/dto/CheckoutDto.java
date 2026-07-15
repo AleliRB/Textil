@@ -14,4 +14,6 @@ public class CheckoutDto {
 
     @NotBlank(message = "El método de pago es obligatorio")
     private String paymentMethod; // e.g. "TARJETA_CREDITO", "PAYPAL"
+ 
+    private String couponCode; // Opcional
 }

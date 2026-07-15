@@ -32,6 +32,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/order-history/order-history.component').then(c => c.OrderHistoryComponent)
   },
   {
+    path: 'loyalty',
+    loadComponent: () => import('./pages/loyalty-dashboard/loyalty-dashboard.component').then(c => c.LoyaltyDashboardComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'profile',
+    loadComponent: () => import('./pages/profile/profile.component').then(c => c.ProfileComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'order-confirmation/:orderNumber',
     loadComponent: () => import('./pages/order-confirmation/order-confirmation.component').then(c => c.OrderConfirmationComponent),
     canActivate: [authGuard]

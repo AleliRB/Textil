@@ -1,0 +1,238 @@
+<div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8 py-16 animate-fade-in">
+  <!-- Header -->
+  <div class="text-center mb-12">
+    <span class="label-editorial text-accent-500 mb-3 block">Programa VIP</span>
+    <h1 class="font-serif text-3xl sm:text-headline font-light text-ink-900">Club de Fidelización</h1>
+    <div class="divider-accent mt-4"></div>
+    <p class="text-xs text-ink-400 font-light mt-4">Acumula puntos, sube de nivel y desbloquea beneficios exclusivos de alta costura</p>
+  </div>
+ 
+  <!-- GUEST VIEW -->
+  <div *ngIf="!authService.isAuthenticated()" class="max-w-md mx-auto bg-white rounded-editorial p-8 border border-surface-500/50 shadow-card text-center space-y-6">
+    <div class="flex h-16 w-16 items-center justify-center rounded-full bg-accent-50 text-accent-500 mx-auto">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+      </svg>
+    </div>
+    <h2 class="font-serif text-xl text-ink-900">Únete al Club VIP</h2>
+    <p class="text-xs text-ink-500 font-light leading-relaxed">
+      Inicia sesión para consultar tus puntos, nivel de membresía, insignias coleccionables y cupones de descuento exclusivos.
+    </p>
+    <div class="flex flex-col space-y-3 pt-2">
+      <a routerLink="/login" class="btn-accent w-full text-center py-3.5 text-xs font-semibold rounded-full shadow-md">
+        Iniciar Sesión
+      </a>
+      <span class="text-[10px] text-ink-400 font-light">¿Aún no tienes cuenta? Compra en la tienda o regístrate para registrar tus compras.</span>
+    </div>
+  </div>
+ 
+  <!-- LOGGED IN VIEW -->
+  <ng-container *ngIf="authService.isAuthenticated()">
+    <!-- Loading -->
+    <div *ngIf="isLoading()" class="flex h-64 items-center justify-center">
+      <div class="h-8 w-8 animate-spin rounded-full border-2 border-accent-500 border-t-transparent"></div>
+    </div>
+ 
+    <div *ngIf="!isLoading() && status()" class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
+      
+      <!-- LEFT / MAIN COLUMNS: MEMBERSHIP DETAILS -->
+      <div class="lg:col-span-2 space-y-8">
+        
+        <!-- Sleek Membership VIP Card -->
+        <div class="relative overflow-hidden rounded-editorial p-8 bg-gradient-to-br border border-surface-500/30 shadow-elevated transition-transform duration-500 hover:scale-[1.01]"
+             [ngClass]="getLevelColorClass(status()!.level)">
+          
+          <!-- Card decorative background circles -->
+          <div class="absolute right-0 bottom-0 translate-x-12 translate-y-12 h-44 w-44 rounded-full bg-white/5 pointer-events-none"></div>
+          <div class="absolute left-1/3 top-10 h-28 w-28 rounded-full bg-white/5 pointer-events-none"></div>
+ 
+          <div class="relative z-10 flex flex-col justify-between h-48">
+            <div class="flex items-start justify-between">
+              <div>
+                <span class="text-[10px] font-sans font-medium uppercase tracking-[0.2em] text-white/70 block">Membresía Elite</span>
+                <h2 class="font-serif text-2xl tracking-wide mt-1">{{ status()!.level }}</h2>
+              </div>
+              <span class="text-4xl filter drop-shadow">{{ getLevelIcon(status()!.level) }}</span>
+            </div>
+            
+            <div class="flex justify-between items-end">
+              <div>
+                <span class="text-[9px] font-sans font-light uppercase tracking-wider text-white/60 block">Socio VIP</span>
+                <span class="text-sm font-medium tracking-wide mt-0.5 block capitalize">{{ authService.currentUser()?.name }}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[9px] font-sans font-light uppercase tracking-wider text-white/60 block">Saldo Acumulado</span>
+                <span class="text-2xl font-serif tracking-wide block">{{ status()!.points }} <span class="text-xs font-sans text-white/80 font-light">pts</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Progress to Next Level -->
+        <div class="bg-white rounded-editorial p-6 sm:p-8 border border-surface-500/50 shadow-card space-y-4">
+          <div class="flex justify-between items-end text-xs">
+            <div>
+              <h3 class="font-semibold text-ink-900 uppercase tracking-wide text-[11px] mb-1">Tu Progreso de Nivel</h3>
+              <p *ngIf="status()!.pointsToNextLevel > 0" class="text-ink-400 font-light">
+                Te faltan <strong class="font-semibold text-ink-900">{{ status()!.pointsToNextLevel }} puntos</strong> para ascender a nivel <strong class="font-semibold text-accent-500">{{ status()!.nextLevelName }}</strong>.
+              </p>
+              <p *ngIf="status()!.pointsToNextLevel === 0" class="text-ink-400 font-light">
+                ¡Felicidades! Has alcanzado el rango máximo de membresía <strong class="font-semibold text-accent-500">{{ status()!.level }}</strong>.
+              </p>
+            </div>
+            <span class="text-ink-900 font-bold text-sm">{{ status()!.progressPercentage }}%</span>
+          </div>
+          
+          <!-- Progress Bar -->
+          <div class="h-2.5 w-full bg-surface-300 rounded-full overflow-hidden">
+            <div class="h-full bg-accent-500 transition-all duration-1000 ease-out"
+                 [style.width.%]="status()!.progressPercentage"></div>
+          </div>
+ 
+          <div class="grid grid-cols-4 text-[9px] font-bold text-ink-400 uppercase tracking-wider text-center pt-2 border-t border-surface-400/20">
+            <div>Bronce (0)</div>
+            <div>Plata (100)</div>
+            <div>Oro (500)</div>
+            <div>Platino (1000)</div>
+          </div>
+        </div>
+ 
+        <!-- Insignias / Logros Grid -->
+        <div class="bg-white rounded-editorial p-6 sm:p-8 border border-surface-500/50 shadow-card space-y-6">
+          <h3 class="font-serif text-base font-medium text-ink-900 border-b border-surface-500/30 pb-3">
+            Mis Insignias y Logros
+          </h3>
+ 
+          <div *ngIf="status()!.badges.length === 0" class="py-8 text-center text-xs text-ink-400 font-light italic">
+            Aún no has desbloqueado ninguna insignia. Realiza compras en la tienda para conseguirlas.
+          </div>
+ 
+          <div *ngIf="status()!.badges.length > 0" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div *ngFor="let badge of status()!.badges"
+                 class="flex items-center space-x-3.5 p-4 border border-surface-500 rounded-editorial hover:shadow-soft transition-all">
+              <span class="text-3xl shrink-0">{{ getBadgeIcon(badge.icon) }}</span>
+              <div class="min-w-0 flex-1">
+                <h4 class="text-xs font-semibold text-ink-900 truncate">{{ badge.name }}</h4>
+                <p class="text-[10px] text-ink-500 font-light mt-0.5 leading-relaxed">{{ badge.description }}</p>
+                <span class="text-[8px] text-ink-400 block mt-2 font-mono">Obtenida el {{ badge.earnedAt | date:'shortDate' }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+ 
+        <!-- Points History Table -->
+        <div class="bg-white rounded-editorial p-6 sm:p-8 border border-surface-500/50 shadow-card space-y-6">
+          <h3 class="font-serif text-base font-medium text-ink-900 border-b border-surface-500/30 pb-3">
+            Historial de Puntos
+          </h3>
+ 
+          <div *ngIf="history().length === 0" class="py-8 text-center text-xs text-ink-400 font-light italic">
+            No tienes transacciones de puntos todavía.
+          </div>
+ 
+          <div *ngIf="history().length > 0" class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-surface-500/50 text-[10px] font-bold text-ink-400 uppercase tracking-wider">
+                  <th class="pb-3 font-medium">Concepto</th>
+                  <th class="pb-3 font-medium">Fecha</th>
+                  <th class="pb-3 text-right font-medium">Puntos</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-surface-400/20 font-light text-ink-700">
+                <tr *ngFor="let record of history()" class="hover:bg-surface-200/20 transition-colors">
+                  <td class="py-3.5">{{ record.description }}</td>
+                  <td class="py-3.5 text-ink-400">{{ record.createdAt | date:'mediumDate' }}</td>
+                  <td class="py-3.5 text-right font-semibold"
+                      [ngClass]="record.points >= 0 ? 'text-emerald-600' : 'text-red-500'">
+                    {{ record.points >= 0 ? '+' : '' }}{{ record.points }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      
+      <!-- RIGHT COLUMN: BENEFITS & ACTIVE COUPONS -->
+      <div class="space-y-8">
+        
+        <!-- Core VIP Benefits -->
+        <div class="bg-ink-900 rounded-editorial p-6 sm:p-8 text-white space-y-5">
+          <h3 class="font-serif text-base font-medium border-b border-white/10 pb-3">
+            Beneficios por Rango VIP
+          </h3>
+          
+          <ul class="space-y-4 text-xs">
+            <li class="flex items-start space-x-2.5" [class.opacity-50]="status()!.level !== 'Bronce'">
+              <span class="text-base shrink-0">🥉</span>
+              <div>
+                <strong class="font-semibold block">Nivel Bronce (Inicial)</strong>
+                <span class="text-[10px] text-ink-300 font-light">Acumulación de puntos por compras. Acceso al chat de estilo IA.</span>
+              </div>
+            </li>
+            
+            <li class="flex items-start space-x-2.5" [class.opacity-50]="status()!.level !== 'Plata'">
+              <span class="text-base shrink-0">🥈</span>
+              <div>
+                <strong class="font-semibold block">Nivel Plata (100+ pts)</strong>
+                <span class="text-[10px] text-ink-300 font-light">5% de descuento automático en todas tus compras. Cupones de ascenso.</span>
+              </div>
+            </li>
+            
+            <li class="flex items-start space-x-2.5" [class.opacity-50]="status()!.level !== 'Oro'">
+              <span class="text-base shrink-0">🥇</span>
+              <div>
+                <strong class="font-semibold block">Nivel Oro (500+ pts)</strong>
+                <span class="text-[10px] text-ink-300 font-light">10% de descuento automático en todas tus compras. Acceso prioritario a colecciones.</span>
+              </div>
+            </li>
+            
+            <li class="flex items-start space-x-2.5" [class.opacity-50]="status()!.level !== 'Platino'">
+              <span class="text-base shrink-0">🏆</span>
+              <div>
+                <strong class="font-semibold block">Nivel Platino (1000+ pts)</strong>
+                <span class="text-[10px] text-ink-300 font-light">15% de descuento automático + empaque premium de regalo en cada pedido.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+        
+        <!-- Active Coupons / Rewards -->
+        <div class="bg-white rounded-editorial p-6 sm:p-8 border border-surface-500/50 shadow-card space-y-6">
+          <h3 class="font-serif text-base font-medium text-ink-900 border-b border-surface-500/30 pb-3">
+            Mis Cupones Activos
+          </h3>
+ 
+          <div *ngIf="status()!.activeCoupons.length === 0" class="py-8 text-center text-xs text-ink-400 font-light italic">
+            No tienes cupones de descuento activos en este momento.
+          </div>
+ 
+          <div *ngIf="status()!.activeCoupons.length > 0" class="space-y-4">
+            <div *ngFor="let coupon of status()!.activeCoupons"
+                 class="p-4.5 border border-dashed border-accent-300 bg-accent-50/10 rounded-editorial relative hover:bg-accent-50/20 transition-all flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex justify-between items-start">
+                  <span class="text-lg font-serif font-semibold text-accent-600">{{ coupon.discountPercentage | number:'1.0-0' }}% OFF</span>
+                  <span class="text-[8px] font-semibold text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded uppercase">Válido</span>
+                </div>
+                <h4 class="text-xs font-semibold text-ink-900 mt-2 truncate">{{ coupon.description }}</h4>
+                <span class="text-[8px] text-ink-400 block mt-1">Expira: {{ coupon.expiryDate | date:'mediumDate' }}</span>
+              </div>
+              
+              <div class="flex items-center space-x-2 mt-2">
+                <span class="flex-1 bg-white border border-surface-600 px-3 py-1.5 rounded text-xs font-mono font-semibold tracking-wider text-ink-800 text-center select-all">
+                  {{ coupon.code }}
+                </span>
+                <button (click)="copyCode(coupon.code)"
+                        class="px-3.5 py-2 bg-ink-900 hover:bg-ink-800 active:scale-95 text-white rounded text-[10px] font-sans font-medium uppercase tracking-wide transition-all focus:outline-none shrink-0 min-w-[70px]">
+                  {{ copiedCode() === coupon.code ? 'Copiado' : 'Copiar' }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>
