@@ -70,7 +70,7 @@ public class WebSecurityConfig {
                 // Public AI Chatbot
                 .requestMatchers("/api/ai/**").permitAll()
                 // Public GET endpoints for products, reviews and categories
-                .requestMatchers(HttpMethod.GET, "/api/products/**").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/products", "/api/products/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/categories/**").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/orders/track/**").permitAll()
                 // All other endpoints require authentication

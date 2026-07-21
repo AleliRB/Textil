@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://<YOUR-AZURE-BACKEND-APP-NAME>.azurewebsites.net/api'
+  apiUrl: 'https://textil-1.onrender.com/api'
 };
