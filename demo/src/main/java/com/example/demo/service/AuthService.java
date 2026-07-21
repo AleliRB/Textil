@@ -114,6 +114,7 @@ public class AuthService {
 
         // Delete any existing token for this user
         refreshTokenRepository.deleteByUser(user);
+        refreshTokenRepository.flush();
 
         // Generate new refresh token
         RefreshToken refreshToken = generateRefreshToken(user);
