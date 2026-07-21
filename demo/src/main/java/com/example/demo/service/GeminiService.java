@@ -119,6 +119,10 @@ public class GeminiService {
 
             // REST call with api key in the URL query param
             String endpointUrl = apiUrl + "?key=" + apiKey;
+
+logger.info("URL Gemini: {}", endpointUrl);
+logger.info("API Key (primeros 6): {}",
+        apiKey.substring(0, Math.min(6, apiKey.length())));
             ResponseEntity<Map> responseEntity = restTemplate.postForEntity(endpointUrl, requestEntity, Map.class);
 
             if (responseEntity.getStatusCode() == HttpStatus.OK && responseEntity.getBody() != null) {
